@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>全家便利商店｜店長智慧排班與即時出勤儀表板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* FamilyMart Official CI Palette */
+      --fm-green: #00A041;
+      --fm-green-dark: #008234;
+      --fm-green-light: #E8F7EE;
+      --fm-blue: #008CD6;
+      --fm-blue-dark: #006FA8;
+      --fm-blue-light: #E6F4FC;
+      --fm-night: #4338CA;
+      --fm-night-light: #EEF2FF;
+      --fm-support: #C2410C;
+      --fm-support-light: #FFF7ED;
+      --fm-off-bg: #FFFF00;       /* 休班螢光黃 */
+      --fm-off-border: #D9D900;
+      --fm-bg: #F3F6F8;
+      --fm-surface: #FFFFFF;
+      --fm-border: #DDE4EA;
+      --fm-text: #1E293B;
+      --fm-text-muted: #64748B;
+      --fm-danger: #DC2626;
+      --fm-danger-light: #FEF2F2;
+      --fm-warning: #D97706;
+      --fm-warning-light: #FFFBEB;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--fm-bg);
+      color: var(--fm-text);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    body.is-resizing {
+      user-select: none;
+      cursor: col-resize;
+    }
+
+    /* FamilyMart Top Tri-color Stripe (Inside Left Panel Only) */
+    .fm-brand-stripe {
+      height: 5px;
+      width: 100%;
+      background: linear-gradient(
+        to bottom,
+        var(--fm-green) 0%,
+        var(--fm-green) 42%,
+        #FFFFFF 42%,
+        #FFFFFF 58%,
+        var(--fm-blue) 58%,
+        var(--fm-blue) 100%
+      );
+      flex-shrink: 0;
+    }
+
+    /* Left Panel Compact Header (Replaces Global Topbar so Schedule has zero banner above it) */
+    .left-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--fm-border);
+      background: var(--fm-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .fm-logo-badge {
+      width: 32px;
+      height: 22px;
+      border-radius: 4px;
+      background: linear-gradient(
+        to bottom,
+        var(--fm-green) 0%,
+        var(--fm-green) 43%,
+        #FFFFFF 43%,
+        #FFFFFF 57%,
+        var(--fm-blue) 57%,
+        var(--fm-blue) 100%
+      );
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fm-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .store-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--fm-blue-dark);
+      background: var(--fm-blue-light);
+      padding: 1px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .left-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .left-kpi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--fm-border);
+      background: #F8FAFC;
+      white-space: nowrap;
+    }
+
+    .kpi-pill.ok {
+      background: var(--fm-green-light);
+      color: var(--fm-green-dark);
+      border-color: #B7E4C7;
+    }
+
+    .kpi-pill.warn {
+      background: var(--fm-danger-light);
+      color: var(--fm-danger);
+      border-color: #FECACA;
+      cursor: pointer;
+    }
+
+    .compact-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--fm-text-muted);
+      padding-top: 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Mobile / Tablet Mode Switcher (hidden on Desktop) */
+    .mobile-view-switcher {
+      display: none;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--fm-border);
+      padding: 6px 12px;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 19;
+    }
+
+    .mobile-view-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--fm-border);
+      background: #F8FAFC;
+      color: var(--fm-text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .mobile-view-btn.active {
+      background: var(--fm-green);
+      color: #FFFFFF;
+      border-color: var(--fm-green);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn-primary {
+      background: var(--fm-green);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--fm-green-dark); }
+
+    .btn-blue {
+      background: var(--fm-blue);
+      color: #FFFFFF;
+    }
+    .btn-blue:hover { background: var(--fm-blue-dark); }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--fm-text);
+      border-color: var(--fm-border);
+    }
+    .btn-outline:hover { background: #F8FAFC; border-color: #CBD5E1; }
+
+    .btn-danger-outline {
+      background: #FFFFFF;
+      color: var(--fm-danger);
+      border-color: #FECACA;
+    }
+    .btn-danger-outline:hover { background: var(--fm-danger-light); }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    /* Staff Type Badges */
+    .type-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      line-height: 1.4;
+      vertical-align: middle;
+    }
+    .type-正職 {
+      background: var(--fm-green-light);
+      color: var(--fm-green-dark);
+      border: 1px solid #B7E4C7;
+    }
+    .type-兼職 {
+      background: var(--fm-blue-light);
+      color: var(--fm-blue-dark);
+      border: 1px solid #B6E0FA;
+    }
+    .type-支援 {
+      background: var(--fm-support-light);
+      color: var(--fm-support);
+      border: 1px solid #FED7AA;
+    }
+
+    /* Main Split Workspace (Flexbox for Smooth Draggable Resizing + Collapse) */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    /* Left Panel: Editor & Rules */
+    .left-panel {
+      width: 420px;
+      min-width: 280px;
+      flex-shrink: 0;
+      background: var(--fm-surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* 4 Equal Top-Level Tabs */
+    .left-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--fm-border);
+      background: #F8FAFC;
+      flex-shrink: 0;
+    }
+
+    .left-tab {
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fm-text-muted);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .left-tab:hover { color: var(--fm-text); }
+
+    .left-tab.active {
+      color: var(--fm-green-dark);
+      background: #FFFFFF;
+      border-bottom-color: var(--fm-green);
+    }
+
+    .badge-count {
+      background: var(--fm-danger);
+      color: #FFFFFF;
+      font-size: 10px;
+      padding: 0 5px;
+      border-radius: 99px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .badge-count.zero {
+      background: var(--fm-green);
+    }
+
+    .left-content {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* Frameless Month Picker & One-Click Clear Bar */
+    .month-quick-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    /* Draggable Resizer & Collapse Preview Bar */
+    .panel-resizer {
+      width: 14px;
+      flex-shrink: 0;
+      background: #E9EFF4;
+      border-left: 1px solid var(--fm-border);
+      border-right: 1px solid var(--fm-border);
+      cursor: col-resize;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      z-index: 18;
+      transition: background 0.15s;
+      touch-action: none;
+    }
+    .panel-resizer:hover,
+    body.is-resizing .panel-resizer {
+      background: #D6E4F0;
+    }
+
+    .resizer-grip {
+      font-size: 13px;
+      color: #94A3B8;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .collapse-preview-btn {
+      width: 22px;
+      height: 52px;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--fm-blue-dark);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .collapse-preview-btn:hover {
+      background: var(--fm-blue);
+      color: #FFFFFF;
+      border-color: var(--fm-blue);
+    }
+
+    /* Collapsed Preview State (Desktop) */
+    body.preview-collapsed .left-panel {
+      flex: 1;
+      width: auto !important;
+      max-width: none;
+    }
+    body.preview-collapsed .right-panel {
+      display: none !important;
+    }
+    body.preview-collapsed .panel-resizer {
+      width: 34px;
+      cursor: default;
+      background: var(--fm-green-light);
+      border-left: 2px solid var(--fm-green);
+      border-right: none;
+    }
+    body.preview-collapsed .resizer-grip {
+      display: none;
+    }
+    body.preview-collapsed .collapse-preview-btn {
+      width: 26px;
+      height: auto;
+      padding: 12px 4px;
+      writing-mode: vertical-rl;
+      letter-spacing: 2px;
+      font-size: 12px;
+      background: var(--fm-green);
+      color: #FFFFFF;
+      border-color: var(--fm-green-dark);
+    }
+
+    /* Cards inside Left Panel */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--fm-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #F1F5F9;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fm-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--fm-green);
+      flex-shrink: 0;
+    }
+    .card-title .dot.blue { background: var(--fm-blue); }
+    .card-title .dot.warn { background: var(--fm-warning); }
+
+    /* Plain Language Rule Sentences */
+    .rule-sentence-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-left: 4px solid var(--fm-green);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--fm-text);
+      margin-bottom: 8px;
+    }
+    .rule-sentence-box.blue-accent {
+      border-left-color: var(--fm-blue);
+    }
+
+    .inline-input {
+      display: inline-block;
+      padding: 3px 6px;
+      border: 1px solid #CBD5E1;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fm-blue-dark);
+      background: #FFFFFF;
+      font-family: inherit;
+      margin: 0 3px;
+      max-width: 100%;
+    }
+    .inline-input.num {
+      width: 50px;
+      text-align: center;
+    }
+
+    .rule-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--fm-border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .rule-list-item strong {
+      color: var(--fm-blue-dark);
+    }
+
+    .rule-builder {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--fm-border);
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    .shift-checkbox-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 4px 0;
+    }
+
+    .shift-chip-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--fm-border);
+      background: #FFFFFF;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .shift-chip-check input {
+      accent-color: var(--fm-green);
+    }
+
+    .input-ctrl {
+      padding: 5px 9px;
+      border: 1px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--fm-text);
+      background: #FFFFFF;
+    }
+
+    /* Attendance Real-time Panel */
+    .att-slot-card {
+      border: 1px solid var(--fm-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      background: #FAFCFD;
+    }
+
+    .att-slot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .att-emp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .sub-suggest-box {
+      margin-top: 6px;
+      padding: 8px;
+      background: var(--fm-warning-light);
+      border: 1px solid #FDE68A;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .sub-btn-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    /* Staff Editable Card Rows */
+    .staff-summary-pills {
+      font-size: 11px;
+      color: var(--fm-text-muted);
+      font-weight: 600;
+    }
+
+    .staff-card-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--fm-border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 7px;
+      background: #FFFFFF;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .staff-card-row.focus-highlight {
+      border-color: var(--fm-blue);
+      box-shadow: 0 0 0 3px rgba(0, 140, 214, 0.18);
+    }
+
+    .staff-row-top {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .staff-name-input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid #CBD5E1;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fm-text);
+      font-family: inherit;
+      background: #F8FAFC;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .staff-name-input:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--fm-blue);
+    }
+
+    .staff-type-select {
+      padding: 5px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .staff-type-select.type-正職 {
+      background: var(--fm-green-light);
+      color: var(--fm-green-dark);
+      border: 1px solid #B7E4C7;
+    }
+    .staff-type-select.type-兼職 {
+      background: var(--fm-blue-light);
+      color: var(--fm-blue-dark);
+      border: 1px solid #B6E0FA;
+    }
+    .staff-type-select.type-支援 {
+      background: var(--fm-support-light);
+      color: var(--fm-support);
+      border: 1px solid #FED7AA;
+    }
+
+    .staff-row-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--fm-text-muted);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .add-staff-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Right Panel: Pure Schedule Preview (ZERO banner above!) */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--fm-surface);
+    }
+
+    /* Schedule Table Container */
+    .schedule-table-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--fm-surface);
+      position: relative;
+    }
+
+    table.schedule-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+
+    table.schedule-table th,
+    table.schedule-table td {
+      border-right: 1px solid #E2E8F0;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 5px 7px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* Sticky Header */
+    table.schedule-table thead th {
+      position: sticky;
+      top: 0;
+      background: #F8FAFC;
+      z-index: 10;
+      font-weight: 700;
+      color: var(--fm-text);
+      border-bottom: 2px solid var(--fm-blue);
+      padding: 8px 6px;
+      min-width: 98px;
+    }
+
+    .emp-th-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 100%;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fm-text);
+      cursor: pointer;
+    }
+    .emp-th-btn:hover .emp-th-name {
+      color: var(--fm-blue-dark);
+      text-decoration: underline;
+    }
+
+    /* Sticky Left Date Column */
+    table.schedule-table th.col-date,
+    table.schedule-table td.col-date {
+      position: sticky;
+      left: 0;
+      z-index: 8;
+      background: #FFFFFF;
+      min-width: 108px;
+      font-weight: 600;
+      text-align: left;
+      padding-left: 10px;
+      border-right: 2px solid var(--fm-border);
+      white-space: nowrap;
+    }
+
+    table.schedule-table thead th.col-date {
+      z-index: 15;
+      background: #F1F5F9;
+    }
+
+    /* Sticky Footer (Leave Days Reminder at the bottom of each person!) */
+    table.schedule-table tfoot td {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      background: #F8FAFC;
+      border-top: 2px solid var(--fm-green);
+      border-bottom: none;
+      padding: 8px 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: 0 -2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    table.schedule-table tfoot td.col-date {
+      z-index: 15;
+      background: var(--fm-green-light);
+      color: var(--fm-green-dark);
+      font-weight: 700;
+    }
+
+    /* Row Styles */
+    tr.is-weekend td.col-date {
+      background: #F8FAFC;
+      color: var(--fm-blue-dark);
+    }
+
+    tr.is-today td.col-date {
+      background: var(--fm-blue-light);
+      color: var(--fm-blue-dark);
+      border-left: 4px solid var(--fm-blue);
+    }
+
+    tr.row-highlight td {
+      animation: pulseRow 1.5s ease;
+    }
+    @keyframes pulseRow {
+      0%, 100% { background-color: inherit; }
+      50% { background-color: #FEF08A; }
+    }
+
+    /* Shift Cells */
+    td.shift-cell {
+      cursor: pointer;
+      transition: background 0.12s;
+      padding: 4px 5px;
+      touch-action: manipulation;
+    }
+    td.shift-cell:hover {
+      background: #F1F5F9;
+    }
+
+    .shift-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 4px 4px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      border: 1px solid transparent;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .shift-07 {
+      background: var(--fm-green-light);
+      color: var(--fm-green-dark);
+      border-color: #BCE8CC;
+    }
+    .shift-15 {
+      background: var(--fm-blue-light);
+      color: var(--fm-blue-dark);
+      border-color: #B6E0FA;
+    }
+    .shift-23 {
+      background: var(--fm-night-light);
+      color: var(--fm-night);
+      border-color: #C7D2FE;
+    }
+    .shift-off {
+      background: var(--fm-off-bg);
+      color: #1E293B;
+      border-color: var(--fm-off-border);
+      font-weight: 700;
+    }
+    .shift-leave {
+      background: var(--fm-danger-light);
+      color: var(--fm-danger);
+      border: 1px dashed #FCA5A5;
+      font-size: 12px;
+    }
+    .shift-custom-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: #0F172A;
+      opacity: 0.7;
+      margin-top: 1px;
+    }
+
+    .att-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-top: 2px;
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .cell-violation {
+      outline: 2px solid var(--fm-danger);
+      outline-offset: -2px;
+    }
+
+    /* Coverage Status Column */
+    td.col-status {
+      min-width: 145px;
+      font-size: 11px;
+      text-align: left;
+      padding: 5px 8px;
+      white-space: nowrap;
+    }
+    .status-ok {
+      color: var(--fm-green-dark);
+      font-weight: 600;
+    }
+    .status-err {
+      color: var(--fm-danger);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* Footer Leave Reminder Badges */
+    .leave-reminder-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+    .leave-target {
+      font-weight: 700;
+      color: var(--fm-text);
+    }
+    .leave-status-ok {
+      color: var(--fm-green-dark);
+      font-weight: 700;
+      background: var(--fm-green-light);
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 11px;
+    }
+    .leave-status-short {
+      color: var(--fm-danger);
+      font-weight: 700;
+      background: var(--fm-danger-light);
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 11px;
+    }
+
+    /* Popover Backdrop (used on Mobile) */
+    .popover-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      z-index: 95;
+      display: none;
+    }
+    .popover-backdrop.open {
+      display: block;
+    }
+
+    /* Floating Popover for Quick Cell Edit & Flexible Hours */
+    .cell-popover {
+      position: fixed;
+      z-index: 100;
+      background: #FFFFFF;
+      border: 1px solid var(--fm-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      padding: 12px;
+      width: 260px;
+      display: none;
+    }
+    .cell-popover.open {
+      display: block;
+    }
+    .popover-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fm-text);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .popover-quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .popover-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid #E2E8F0;
+      border-radius: 5px;
+      background: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+    .popover-opt:hover {
+      background: #F8FAFC;
+      border-color: var(--fm-blue);
+    }
+    .popover-custom-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .popover-custom-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--fm-blue-dark);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .popover-hour-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .hour-select {
+      flex: 1;
+      padding: 6px;
+      border: 1px solid #CBD5E1;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fm-text);
+      background: #FFFFFF;
+      font-family: inherit;
+      text-align: center;
+      cursor: pointer;
+    }
+    .popover-hint {
+      font-size: 10px;
+      color: var(--fm-text-muted);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    /* Validation Alert Items */
+    .alert-item {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #FECACA;
+      background: var(--fm-danger-light);
+      font-size: 12px;
+      color: #991B1B;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .alert-item.warn {
+      border-color: #FDE68A;
+      background: var(--fm-warning-light);
+      color: #92400E;
+    }
+
+    /* ========================================
+       RESPONSIVE BREAKPOINTS (RWD)
+       ======================================== */
+
+    @media (max-width: 900px) {
+      .mobile-view-switcher {
+        display: flex;
+      }
+
+      .panel-resizer {
+        display: none !important;
+      }
+
+      .workspace {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .left-panel,
+      .right-panel {
+        display: none !important;
+        width: 100% !important;
+        flex: 1;
+        min-height: 0;
+        border-right: none;
+      }
+
+      body.mobile-view-schedule .right-panel {
+        display: flex !important;
+      }
+      body.mobile-view-editor .left-panel {
+        display: flex !important;
+      }
+
+      .left-content {
+        padding: 12px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .left-actions-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      table.schedule-table th.col-date,
+      table.schedule-table td.col-date {
+        min-width: 90px;
+        padding-left: 7px;
+        padding-right: 5px;
+        font-size: 12px;
+      }
+
+      table.schedule-table thead th {
+        min-width: 82px;
+        padding: 7px 4px;
+      }
+
+      .shift-pill {
+        font-size: 12px;
+        padding: 5px 3px;
+      }
+
+      table.schedule-table tfoot td {
+        padding: 6px 4px;
+        font-size: 11px;
+      }
+
+      .input-ctrl,
+      .staff-name-input,
+      .staff-type-select,
+      .inline-input,
+      .hour-select {
+        font-size: 14px;
+      }
+
+      .cell-popover.open {
+        left: 50% !important;
+        top: 50% !important;
+        transform: translate(-50%, -50%);
+        width: min(92vw, 330px);
+        padding: 14px;
+      }
+
+      .popover-opt {
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body class="mobile-view-schedule">
+
+  <!-- Mobile / Tablet View Switcher -->
+  <nav class="mobile-view-switcher" aria-label="檢視模式切換">
+    <button class="mobile-view-btn active" id="mobBtnSchedule" onclick="setMobileView('schedule')">
+      📅 預覽班表
+    </button>
+    <button class="mobile-view-btn" id="mobBtnEditor" onclick="setMobileView('editor')">
+      ⚙️ 編輯與規則 <span class="badge-count zero" id="mobAlertBadge">0</span>
+    </button>
+  </nav>
+
+  <!-- Main Workspace: Left (Controls & Rules) + Resizer/Collapse + Right (Pure Preview Schedule) -->
+  <main class="workspace">
+    <!-- LEFT PANEL -->
+    <aside class="left-panel" id="leftPanel">
+      <div class="fm-brand-stripe"></div>
+
+      <!-- Compact Left Header (No banner over right schedule!) -->
+      <div class="left-header">
+        <div class="brand-area">
+          <div class="brand-left">
+            <div class="fm-logo-badge" title="FamilyMart CI"></div>
+            <div class="brand-title">
+              <h1>
+                全家｜店長排班儀表板
+                <span class="store-tag">台北信義示範店</span>
+              </h1>
+            </div>
+          </div>
+        </div>
+
+        <div class="left-actions-row">
+          <button class="btn btn-primary" onclick="autoSchedule()">⚡ 一鍵排班</button>
+          <button class="btn btn-blue" onclick="exportCSV()">📥 匯出 CSV</button>
+          <button class="btn btn-outline" onclick="resetDemoData()">↺ 重置</button>
+        </div>
+
+        <div class="left-kpi-row">
+          <div class="kpi-pill ok" id="kpiCoverage">達成：--%</div>
+          <div class="kpi-pill" id="kpiViolations" onclick="openMobileAlerts()">檢查：0 異常</div>
+        </div>
+
+        <div class="compact-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-green-light); border:1px solid #BCE8CC;"></span> 07-15</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-blue-light); border:1px solid #B6E0FA;"></span> 15-23</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-night-light); border:1px solid #C7D2FE;"></span> 23-07</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#FFFF00; border:1px solid #D9D900;"></span> 休</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-danger-light); border:1px dashed #FCA5A5;"></span> 請假</span>
+        </div>
+      </div>
+
+      <!-- 4 Top-Level Tabs: 當日出勤 | 人員管理 | 規則管理 | 規則檢查 -->
+      <div class="left-tabs">
+        <button class="left-tab active" data-tab="attendance" onclick="switchTab('attendance')">
+          當日出勤
+        </button>
+        <button class="left-tab" data-tab="staff" onclick="switchTab('staff')">
+          人員管理
+        </button>
+        <button class="left-tab" data-tab="rules" onclick="switchTab('rules')">
+          規則管理
+        </button>
+        <button class="left-tab" data-tab="alerts" onclick="switchTab('alerts')">
+          檢查 <span class="badge-count zero" id="alertTabBadge">0</span>
+        </button>
+      </div>
+
+      <div class="left-content">
+        <!-- TAB 1: Attendance & Frameless Month/Clear Controls -->
+        <section class="tab-pane active" id="tab-attendance">
+          <!-- Month Picker + One-Click Clear ONLY (No card box, no title, no hint) -->
+          <div class="month-quick-bar">
+            <input type="month" id="monthPicker" class="input-ctrl" style="flex:1;" onchange="changeMonth(this.value)" />
+            <button class="btn btn-outline" onclick="clearMonthSchedule()">一鍵清空</button>
+          </div>
+
+          <!-- Real-time Attendance Adjustment (Renamed to 當日出勤) -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="dot blue"></span> 當日出勤</span>
+              <input type="date" id="attDatePicker" class="input-ctrl" style="padding:3px 6px; font-size:12px;" onchange="renderAttendancePanel()" />
+            </div>
+            <div id="attendancePanelBody"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Dedicated Staff Management Tab -->
+        <section class="tab-pane" id="tab-staff">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="dot"></span> 人員管理（姓名、類型、應休）</span>
+              <span class="staff-summary-pills" id="staffTypeSummary"></span>
+            </div>
+            <div id="staffListContainer"></div>
+
+            <div class="add-staff-box">
+              <div style="font-size:12px; font-weight:700; color:var(--fm-text);">➕ 新增人員</div>
+              <div style="display:grid; grid-template-columns:1fr auto; gap:6px;">
+                <input type="text" id="newStaffName" class="input-ctrl" placeholder="輸入人員姓名" style="padding:6px 8px;" />
+                <select id="newStaffType" class="input-ctrl" style="padding:6px 8px; font-weight:600;" onchange="onNewStaffTypeChange(this.value)">
+                  <option value="正職">正職</option>
+                  <option value="兼職">兼職</option>
+                  <option value="支援">支援</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <label style="font-size:12px; color:var(--fm-text-muted);">
+                  應休 <input type="number" id="newStaffOff" class="inline-input num" value="8" min="0" max="31" /> 天
+                </label>
+                <button class="btn btn-primary btn-sm" style="flex:1;" onclick="addStaff()">+ 新增人員至班表</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Plain Language Rules Subset -->
+        <section class="tab-pane" id="tab-rules">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="dot"></span> 1. 上班時段與每日人力規則（白話文設定）</span>
+            </div>
+            <div class="rule-sentence-box">
+              原則上門市每天分為三個上班時段，各時段需安排的人力如下：<br />
+              • <strong>07-15</strong> 需要安排
+              <input type="number" min="1" max="10" class="inline-input num" id="ruleHead07" onchange="updateHeadcount('07-15', this.value)" /> 位店員<br />
+              • <strong>15-23</strong> 需要安排
+              <input type="number" min="1" max="10" class="inline-input num" id="ruleHead15" onchange="updateHeadcount('15-23', this.value)" /> 位店員<br />
+              • <strong>23-07</strong> 需要安排
+              <input type="number" min="1" max="10" class="inline-input num" id="ruleHead23" onchange="updateHeadcount('23-07', this.value)" /> 位店員
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="dot blue"></span> 2. 休假提醒與排班防呆規則</span>
+            </div>
+            <div class="rule-sentence-box blue-accent">
+              • 正職店員每月預設應休
+              <input type="number" min="0" max="31" class="inline-input num" id="ruleDefaultOff" onchange="updateDefaultOff(this.value)" />
+              天，系統會把每個人的應休天數直接顯示在<strong>班表該員最下方</strong>提醒店長。<br />
+              • <label style="cursor:pointer;">
+                  <input type="checkbox" id="ruleCheckConsecutive" onchange="toggleRuleBool('enableMaxConsecutive', this.checked)" />
+                  避免讓店員連續上班超過
+                </label>
+                <input type="number" min="2" max="14" class="inline-input num" id="ruleMaxConsecutive" onchange="updateRuleNum('maxConsecutiveDays', this.value)" /> 天。<br />
+              • <label style="cursor:pointer;">
+                  <input type="checkbox" id="ruleCheckTurnaround" onchange="toggleRuleBool('avoidNightToMorning', this.checked)" />
+                  避免剛上完 <strong>23-07</strong> 隔天馬上接 <strong>07-15</strong>（確保足夠休息）。
+                </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="dot"></span> 3. 特定時段限制（只上特定時段的班）</span>
+            </div>
+            <div id="specificShiftRuleList"></div>
+            <div class="rule-builder">
+              新增白話規則：讓
+              <select id="specStaffSelect" class="inline-input"></select>
+              只上以下時段：<br />
+              <div class="shift-checkbox-group">
+                <label class="shift-chip-check"><input type="checkbox" value="07-15" class="spec-shift-chk" /> 07-15</label>
+                <label class="shift-chip-check"><input type="checkbox" value="15-23" class="spec-shift-chk" /> 15-23</label>
+                <label class="shift-chip-check"><input type="checkbox" value="23-07" class="spec-shift-chk" /> 23-07</label>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="addSpecificShiftRule()" style="margin-top:4px;">+ 加入時段限制</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="dot warn"></span> 4. 不適合一起上班的組合</span>
+            </div>
+            <div id="incompatibleRuleList"></div>
+            <div class="rule-builder">
+              新增白話規則：
+              <select id="incompA" class="inline-input"></select>
+              和
+              <select id="incompB" class="inline-input"></select>
+              不適合排在同時段一起上班，請自動錯開。
+              <div style="margin-top:6px;">
+                <button class="btn btn-blue btn-sm" onclick="addIncompatibleRule()">+ 加入避開組合</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Validation Alerts -->
+        <section class="tab-pane" id="tab-alerts">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="dot warn"></span> 即時排班規則與人力異常報告</span>
+            </div>
+            <div id="validationReportBody"></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- DRAGGABLE RESIZER & COLLAPSE PREVIEW HANDLE -->
+    <div class="panel-resizer" id="panelResizer" title="左右拖曳調整預覽班表顯示比例">
+      <div class="resizer-grip">⋮</div>
+      <button class="collapse-preview-btn" id="collapsePreviewBtn" onclick="togglePreviewCollapse(event)" title="收合預覽班表">
+        ▶
+      </button>
+      <div class="resizer-grip">⋮</div>
+    </div>
+
+    <!-- RIGHT PANEL: Pure Schedule Preview (ZERO banner above table!) -->
+    <section class="right-panel" id="rightPanel">
+      <div class="schedule-table-wrap">
+        <table class="schedule-table" id="scheduleTable">
+          <!-- Rendered dynamically by JS -->
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Backdrop for Popover -->
+  <div class="popover-backdrop" id="popoverBackdrop" onclick="closePopover()"></div>
+
+  <!-- Quick Edit & Flexible Hour Adjustment Popover -->
+  <div class="cell-popover" id="cellPopover">
+    <div class="popover-title">
+      <span id="popoverLabel">編輯排班</span>
+      <button onclick="closePopover()" style="border:none;background:none;cursor:pointer;font-size:16px;padding:2px 6px;">✕</button>
+    </div>
+
+    <!-- Standard Quick Select -->
+    <div class="popover-quick-grid">
+      <button class="popover-opt" onclick="applyCellEdit('07-15', '正常')">
+        <span>07-15</span><span style="color:var(--fm-green-dark); font-size:10px;">預設</span>
+      </button>
+      <button class="popover-opt" onclick="applyCellEdit('15-23', '正常')">
+        <span>15-23</span><span style="color:var(--fm-blue-dark); font-size:10px;">預設</span>
+      </button>
+      <button class="popover-opt" onclick="applyCellEdit('23-07', '正常')">
+        <span>23-07</span><span style="color:var(--fm-night); font-size:10px;">預設</span>
+      </button>
+      <button class="popover-opt" onclick="applyCellEdit('休', '正常')" style="background:#FFFF00; border-color:#D9D900;">
+        <span>休</span><span style="font-size:10px;">排休</span>
+      </button>
+    </div>
+
+    <!-- Flexible Start / End Hour Adjustment -->
+    <div class="popover-custom-box">
+      <div class="popover-custom-title">
+        <span>⏱️ 彈性調整起訖小時</span>
+        <span id="customPreviewBadge" style="background:var(--fm-blue); color:#fff; padding:1px 6px; border-radius:4px;">07-15</span>
+      </div>
+      <div class="popover-hour-row">
+        <label style="font-size:11px; color:var(--fm-text-muted);">起始</label>
+        <select id="customStartHour" class="hour-select" onchange="onCustomStartChange()"></select>
+        <span style="font-weight:700;">-</span>
+        <label style="font-size:11px; color:var(--fm-text-muted);">結束</label>
+        <select id="customEndHour" class="hour-select" onchange="onCustomEndChange()"></select>
+      </div>
+      <div class="popover-hint">
+        修改起始小時會自動帶入 +8 小時（例：調 09 自動帶 09-17）；結束小時可再單獨增減，不限時數。
+      </div>
+      <button class="btn btn-blue btn-sm" style="width:100%;" onclick="applyCustomHours()">
+        套用彈性時段 (<span id="customApplyBtnLabel">07-15</span>)
+      </button>
+    </div>
+
+    <!-- Real-time Attendance Status -->
+    <button class="popover-opt" onclick="applyCellStatus('遲到')" style="color:var(--fm-warning); margin-bottom:5px;">
+      <span>⏰ 標記為「遲到」</span><span style="font-size:10px;">保留時段</span>
+    </button>
+    <button class="popover-opt" onclick="applyCellStatus('臨時請假')" style="color:var(--fm-danger);">
+      <span>🏥 標記為「臨時請假」</span><span style="font-size:10px;">尋求代班</span>
+    </button>
+  </div>
+
+  <script>
+    const SHIFTS = ['07-15', '15-23', '23-07'];
+    const STAFF_TYPES = ['正職', '兼職', '支援'];
+    const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+    const STORAGE_KEY = 'fm_store_schedule_dashboard_v3';
+    const LAYOUT_KEY = 'fm_store_layout_v1';
+
+    let state = null;
+    let activePopoverTarget = null;
+    let latestValidation = { alerts: [], cellViolations: {}, dateStatus: {} };
+
+    function getDefaultState() {
+      return {
+        currentMonth: '2026-12',
+        todayStr: '2026-12-18',
+        employees: [
+          { id: 'e1', name: '張志明', type: '正職', requiredOff: 8 },
+          { id: 'e2', name: '陳小美', type: '兼職', requiredOff: 9 },
+          { id: 'e3', name: '王小明', type: '正職', requiredOff: 8 },
+          { id: 'e4', name: '吳佳穎', type: '正職', requiredOff: 8 },
+          { id: 'e5', name: '李雅婷', type: '兼職', requiredOff: 10 },
+          { id: 'e6', name: '黃俊傑', type: '兼職', requiredOff: 8 },
+          { id: 'e7', name: '周家豪', type: '正職', requiredOff: 8 },
+          { id: 'e8', name: '林大夜', type: '正職', requiredOff: 8 },
+          { id: 'e9', name: '劉支援', type: '支援', requiredOff: 0 }
+        ],
+        rules: {
+          headcount: {
+            '07-15': 2,
+            '15-23': 2,
+            '23-07': 1
+          },
+          defaultRequiredOff: 8,
+          enableMaxConsecutive: true,
+          maxConsecutiveDays: 6,
+          avoidNightToMorning: true,
+          specificShifts: {
+            'e2': ['07-15'],
+            'e5': ['15-23'],
+            'e8': ['23-07']
+          },
+          incompatiblePairs: [
+            ['e3', 'e7'],
+            ['e2', 'e4']
+          ]
+        },
+        schedule: {}
+      };
+    }
+
+    function normalizeShiftText(s) {
+      if (!s) return '休';
+      if (s === '07:00-15:00') return '07-15';
+      if (s === '15:00-23:00') return '15-23';
+      if (s === '23:00-07:00') return '23-07';
+      return s;
+    }
+
+    function getShiftCategory(shiftStr) {
+      if (!shiftStr || shiftStr === '休') return '休';
+      if (SHIFTS.includes(shiftStr)) return shiftStr;
+      const parts = shiftStr.split('-');
+      const startH = parseInt(parts[0], 10);
+      if (isNaN(startH)) return '07-15';
+      if (startH >= 5 && startH <= 11) return '07-15';
+      if (startH >= 12 && startH <= 19) return '15-23';
+      return '23-07';
+    }
+
+    function calcShiftHours(shiftStr) {
+      if (!shiftStr || shiftStr === '休') return 0;
+      const parts = shiftStr.split('-');
+      if (parts.length !== 2) return 8;
+      const s = parseInt(parts[0], 10);
+      const e = parseInt(parts[1], 10);
+      if (isNaN(s) || isNaN(e)) return 8;
+      if (e > s) return e - s;
+      if (e < s) return (24 - s) + e;
+      return 0;
+    }
+
+    function initHourSelectors() {
+      const startSel = document.getElementById('customStartHour');
+      const endSel = document.getElementById('customEndHour');
+      let startOpts = '';
+      for (let h = 0; h <= 23; h++) {
+        const hh = String(h).padStart(2, '0');
+        startOpts += `<option value="${hh}">${hh}</option>`;
+      }
+      let endOpts = '';
+      for (let h = 0; h <= 24; h++) {
+        const hh = String(h).padStart(2, '0');
+        endOpts += `<option value="${hh}">${hh}</option>`;
+      }
+      startSel.innerHTML = startOpts;
+      endSel.innerHTML = endOpts;
+    }
+
+    /* ========================
+       RESIZER & COLLAPSE PREVIEW
+       ======================== */
+    function initResizer() {
+      const resizer = document.getElementById('panelResizer');
+      const leftPanel = document.getElementById('leftPanel');
+
+      // Restore saved layout width / collapse state
+      try {
+        const layout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}');
+        if (layout.leftWidth && window.innerWidth > 900) {
+          const clamped = Math.max(280, Math.min(window.innerWidth - 220, layout.leftWidth));
+          leftPanel.style.width = clamped + 'px';
+        }
+        if (layout.collapsed) {
+          setPreviewCollapsed(true, false);
+        }
+      } catch (e) {}
+
+      let isDragging = false;
+
+      const startDrag = (clientX) => {
+        if (document.body.classList.contains('preview-collapsed')) return;
+        isDragging = true;
+        document.body.classList.add('is-resizing');
+      };
+
+      const onMove = (clientX) => {
+        if (!isDragging) return;
+        const maxLeft = Math.max(320, window.innerWidth - 220);
+        const newWidth = Math.max(280, Math.min(maxLeft, clientX));
+        leftPanel.style.width = newWidth + 'px';
+      };
+
+      const stopDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        document.body.classList.remove('is-resizing');
+        saveLayoutPrefs();
+      };
+
+      resizer.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.collapse-preview-btn')) return;
+        e.preventDefault();
+        startDrag(e.clientX);
+      });
+
+      document.addEventListener('mousemove', (e) => onMove(e.clientX));
+      document.addEventListener('mouseup', stopDrag);
+
+      resizer.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.collapse-preview-btn')) return;
+        if (e.touches.length === 1) startDrag(e.touches[0].clientX);
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (isDragging && e.touches.length === 1) {
+          onMove(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchend', stopDrag);
+    }
+
+    function togglePreviewCollapse(event) {
+      if (event) event.stopPropagation();
+      const isCurrentlyCollapsed = document.body.classList.contains('preview-collapsed');
+      setPreviewCollapsed(!isCurrentlyCollapsed, true);
+    }
+
+    function setPreviewCollapsed(collapsed, persist = true) {
+      const btn = document.getElementById('collapsePreviewBtn');
+      if (collapsed) {
+        document.body.classList.add('preview-collapsed');
+        btn.textContent = '◀ 展開班表';
+        btn.title = '展開預覽班表';
+      } else {
+        document.body.classList.remove('preview-collapsed');
+        btn.textContent = '▶';
+        btn.title = '收合預覽班表';
+      }
+      if (persist) saveLayoutPrefs();
+    }
+
+    function saveLayoutPrefs() {
+      const leftPanel = document.getElementById('leftPanel');
+      const collapsed = document.body.classList.contains('preview-collapsed');
+      const leftWidth = parseInt(leftPanel.style.width, 10) || 420;
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify({ leftWidth, collapsed }));
+    }
+
+    function init() {
+      initHourSelectors();
+      initResizer();
+
+      const saved =
+        localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem('fm_store_schedule_dashboard_v2') ||
+        localStorage.getItem('fm_store_schedule_dashboard_v1');
+
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+          if (Array.isArray(state.employees)) {
+            state.employees.forEach(emp => {
+              if (!STAFF_TYPES.includes(emp.type)) emp.type = '正職';
+            });
+          }
+          if (state.rules && state.rules.headcount && state.rules.headcount['07:00-15:00'] !== undefined) {
+            state.rules.headcount = {
+              '07-15': state.rules.headcount['07:00-15:00'] ?? 2,
+              '15-23': state.rules.headcount['15:00-23:00'] ?? 2,
+              '23-07': state.rules.headcount['23:00-07:00'] ?? 1
+            };
+          }
+          if (state.rules && state.rules.specificShifts) {
+            Object.keys(state.rules.specificShifts).forEach(k => {
+              state.rules.specificShifts[k] = state.rules.specificShifts[k].map(normalizeShiftText);
+            });
+          }
+          if (state.schedule) {
+            Object.values(state.schedule).forEach(dayObj => {
+              Object.values(dayObj).forEach(cell => {
+                cell.shift = normalizeShiftText(cell.shift);
+              });
+            });
+          }
+        } catch (e) {
+          state = getDefaultState();
+        }
+      } else {
+        state = getDefaultState();
+        generateScheduleForMonth(state.currentMonth, true);
+      }
+
+      document.getElementById('monthPicker').value = state.currentMonth;
+      document.getElementById('attDatePicker').value = state.todayStr;
+      renderAll();
+
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('cellPopover');
+        if (pop.classList.contains('open') && !pop.contains(e.target) && !e.target.closest('.shift-cell')) {
+          closePopover();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (document.getElementById('cellPopover').classList.contains('open')) {
+          closePopover();
+        }
+      });
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetDemoData() {
+      if (!confirm('確定要重置為預設示範班表、人員與規則嗎？')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('fm_store_schedule_dashboard_v2');
+      localStorage.removeItem('fm_store_schedule_dashboard_v1');
+      state = getDefaultState();
+      generateScheduleForMonth(state.currentMonth, true);
+      document.getElementById('monthPicker').value = state.currentMonth;
+      document.getElementById('attDatePicker').value = state.todayStr;
+      saveState();
+      renderAll();
+    }
+
+    function getDaysInMonth(monthStr) {
+      const [y, m] = monthStr.split('-').map(Number);
+      const count = new Date(y, m, 0).getDate();
+      const days = [];
+      for (let d = 1; d <= count; d++) {
+        const dateObj = new Date(y, m - 1, d);
+        const mm = String(m).padStart(2, '0');
+        const dd = String(d).padStart(2, '0');
+        const dateStr = `${y}-${mm}-${dd}`;
+        const wdIdx = dateObj.getDay();
+        const label = `${m}/${dd} (${WEEKDAYS[wdIdx]})`;
+        days.push({ dateStr, label, dayNum: d, isWeekend: wdIdx === 0 || wdIdx === 6 });
+      }
+      return days;
+    }
+
+    function getCell(dateStr, empId) {
+      if (!state.schedule[dateStr] || !state.schedule[dateStr][empId]) {
+        return { shift: '休', status: '正常' };
+      }
+      return state.schedule[dateStr][empId];
+    }
+
+    function setCell(dateStr, empId, shift, status = '正常') {
+      if (!state.schedule[dateStr]) state.schedule[dateStr] = {};
+      state.schedule[dateStr][empId] = { shift, status };
+    }
+
+    /* ========================
+       MOBILE VIEW SWITCHER
+       ======================== */
+    function isMobileViewport() {
+      return window.innerWidth <= 900;
+    }
+
+    function setMobileView(viewName) {
+      document.body.classList.remove('mobile-view-schedule', 'mobile-view-editor');
+      document.body.classList.add(`mobile-view-${viewName}`);
+      document.getElementById('mobBtnSchedule').classList.toggle('active', viewName === 'schedule');
+      document.getElementById('mobBtnEditor').classList.toggle('active', viewName === 'editor');
+    }
+
+    function openMobileAlerts() {
+      if (isMobileViewport()) setMobileView('editor');
+      switchTab('alerts');
+    }
+
+    /* ========================
+       SMART AUTO-SCHEDULER
+       ======================== */
+    function autoSchedule() {
+      generateScheduleForMonth(state.currentMonth, false);
+      saveState();
+      renderAll();
+      if (isMobileViewport()) {
+        setMobileView('schedule');
+      } else if (document.body.classList.contains('preview-collapsed')) {
+        setPreviewCollapsed(false, true);
+      }
+    }
+
+    function generateScheduleForMonth(monthStr, silent = false) {
+      const days = getDaysInMonth(monthStr);
+      const emps = state.employees;
+      if (emps.length === 0) return;
+
+      days.forEach(d => {
+        state.schedule[d.dateStr] = {};
+        emps.forEach(e => {
+          state.schedule[d.dateStr][e.id] = { shift: '休', status: '正常' };
+        });
+      });
+
+      const workCounts = {};
+      const consecCounts = {};
+      const prevShift = {};
+      emps.forEach(e => {
+        workCounts[e.id] = 0;
+        consecCounts[e.id] = 0;
+        prevShift[e.id] = '休';
+      });
+
+      const shiftOrder = ['23-07', '07-15', '15-23'];
+
+      days.forEach((d) => {
+        const assignedToday = new Set();
+        const shiftTeams = { '07-15': [], '15-23': [], '23-07': [] };
+
+        shiftOrder.forEach(shift => {
+          const needed = Number(state.rules.headcount[shift]) || 0;
+
+          for (let slot = 0; slot < needed; slot++) {
+            let candidates = emps.filter(emp => {
+              if (assignedToday.has(emp.id)) return false;
+
+              const allowed = state.rules.specificShifts[emp.id];
+              if (allowed && allowed.length > 0 && !allowed.includes(shift)) return false;
+
+              const team = shiftTeams[shift];
+              if (team.some(teammateId => isIncompatible(emp.id, teammateId))) return false;
+
+              if (state.rules.avoidNightToMorning && prevShift[emp.id] === '23-07' && shift === '07-15') {
+                return false;
+              }
+
+              if (state.rules.enableMaxConsecutive && consecCounts[emp.id] >= state.rules.maxConsecutiveDays) {
+                return false;
+              }
+
+              return true;
+            });
+
+            const coreCandidates = candidates.filter(emp => emp.type !== '支援');
+            if (coreCandidates.length > 0) {
+              candidates = coreCandidates;
+            }
+
+            const underCap = candidates.filter(emp => workCounts[emp.id] < (days.length - emp.requiredOff));
+            if (underCap.length > 0) {
+              candidates = underCap;
+            }
+
+            if (candidates.length === 0) continue;
+
+            candidates.sort((a, b) => {
+              const aAllowedLen = (state.rules.specificShifts[a.id] && state.rules.specificShifts[a.id].length) || 3;
+              const bAllowedLen = (state.rules.specificShifts[b.id] && state.rules.specificShifts[b.id].length) || 3;
+              if (aAllowedLen !== bAllowedLen) return aAllowedLen - bAllowedLen;
+
+              const aMax = Math.max(1, days.length - a.requiredOff);
+              const bMax = Math.max(1, days.length - b.requiredOff);
+              const aRatio = workCounts[a.id] / aMax;
+              const bRatio = workCounts[b.id] / bMax;
+              if (Math.abs(aRatio - bRatio) > 0.05) return aRatio - bRatio;
+
+              return consecCounts[a.id] - consecCounts[b.id];
+            });
+
+            const chosen = candidates[0];
+            setCell(d.dateStr, chosen.id, shift, '正常');
+            assignedToday.add(chosen.id);
+            shiftTeams[shift].push(chosen.id);
+            workCounts[chosen.id]++;
+          }
+        });
+
+        emps.forEach(emp => {
+          const cell = getCell(d.dateStr, emp.id);
+          if (cell.shift !== '休') {
+            consecCounts[emp.id]++;
+          } else {
+            consecCounts[emp.id] = 0;
+          }
+          prevShift[emp.id] = cell.shift;
+        });
+      });
+    }
+
+    function isIncompatible(idA, idB) {
+      return state.rules.incompatiblePairs.some(
+        ([x, y]) => (x === idA && y === idB) || (x === idB && y === idA)
+      );
+    }
+
+    /* ========================
+       VALIDATION ENGINE
+       ======================== */
+    function validateMonth() {
+      const days = getDaysInMonth(state.currentMonth);
+      const alerts = [];
+      const cellViolations = {};
+      const dateStatus = {};
+
+      const addCellWarn = (dateStr, empId, msg) => {
+        const key = `${dateStr}_${empId}`;
+        if (!cellViolations[key]) cellViolations[key] = [];
+        cellViolations[key].push(msg);
+      };
+
+      const empStats = {};
+      state.employees.forEach(e => {
+        empStats[e.id] = { offDays: 0, workDays: 0, totalHours: 0, consec: 0, prevCat: '休' };
+      });
+
+      let totalRequiredSlots = 0;
+      let totalFilledSlots = 0;
+
+      days.forEach(d => {
+        const dayMsgs = [];
+        const shiftWorkers = { '07-15': [], '15-23': [], '23-07': [] };
+
+        state.employees.forEach(emp => {
+          const cell = getCell(d.dateStr, emp.id);
+          const stat = empStats[emp.id];
+          const baseCat = getShiftCategory(cell.shift);
+
+          if (cell.shift === '休' || cell.status === '臨時請假') {
+            stat.offDays++;
+            stat.consec = 0;
+            if (cell.status === '臨時請假') {
+              alerts.push({
+                type: 'warn',
+                dateStr: d.dateStr,
+                text: `${d.label}：${emp.name}（${emp.type}）原排定 ${cell.shift}，目前標記為「臨時請假」，請確認代班人力。`
+              });
+            }
+          } else {
+            stat.workDays++;
+            stat.totalHours += calcShiftHours(cell.shift);
+            stat.consec++;
+            if (shiftWorkers[baseCat]) {
+              shiftWorkers[baseCat].push(emp);
+            }
+
+            const allowed = state.rules.specificShifts[emp.id];
+            if (allowed && allowed.length > 0 && !allowed.includes(baseCat)) {
+              const msg = `${emp.name} 規則限定只上 ${allowed.join('、')}，目前被排了 ${cell.shift}`;
+              addCellWarn(d.dateStr, emp.id, msg);
+              alerts.push({ type: 'err', dateStr: d.dateStr, text: `${d.label}：${msg}` });
+            }
+
+            if (state.rules.avoidNightToMorning && stat.prevCat === '23-07' && baseCat === '07-15') {
+              const msg = `${emp.name} 剛上完前一天 23-07，緊接 ${cell.shift} 休息不足`;
+              addCellWarn(d.dateStr, emp.id, msg);
+              alerts.push({ type: 'warn', dateStr: d.dateStr, text: `${d.label}：${msg}` });
+            }
+
+            if (state.rules.enableMaxConsecutive && stat.consec > state.rules.maxConsecutiveDays) {
+              const msg = `${emp.name} 已連續上班 ${stat.consec} 天（超過上限 ${state.rules.maxConsecutiveDays} 天）`;
+              addCellWarn(d.dateStr, emp.id, msg);
+              alerts.push({ type: 'warn', dateStr: d.dateStr, text: `${d.label}：${msg}` });
+            }
+          }
+          stat.prevCat = (cell.status === '臨時請假') ? '休' : baseCat;
+        });
+
+        SHIFTS.forEach(shift => {
+          const req = Number(state.rules.headcount[shift]) || 0;
+          const actual = shiftWorkers[shift].length;
+          totalRequiredSlots += req;
+          totalFilledSlots += Math.min(req, actual);
+
+          if (actual < req) {
+            const msg = `${shift} 缺 ${req - actual} 人（應 ${req} / 實 ${actual}）`;
+            dayMsgs.push(msg);
+            alerts.push({ type: 'err', dateStr: d.dateStr, text: `${d.label} ${msg}` });
+          } else if (actual > req) {
+            const msg = `${shift} 多排 ${actual - req} 人（應 ${req} / 實 ${actual}）`;
+            dayMsgs.push(msg);
+            alerts.push({ type: 'warn', dateStr: d.dateStr, text: `${d.label} ${msg}` });
+          }
+
+          const team = shiftWorkers[shift];
+          for (let i = 0; i < team.length; i++) {
+            for (let j = i + 1; j < team.length; j++) {
+              if (isIncompatible(team[i].id, team[j].id)) {
+                const msg = `${team[i].name} 與 ${team[j].name} 不適合於 ${shift} 時段一起上班`;
+                addCellWarn(d.dateStr, team[i].id, msg);
+                addCellWarn(d.dateStr, team[j].id, msg);
+                dayMsgs.push(`衝突：${team[i].name}+${team[j].name}`);
+                alerts.push({ type: 'err', dateStr: d.dateStr, text: `${d.label}：${msg}` });
+              }
+            }
+          }
+        });
+
+        dateStatus[d.dateStr] = {
+          ok: dayMsgs.length === 0,
+          msgs: dayMsgs
+        };
+      });
+
+      state.employees.forEach(emp => {
+        const off = empStats[emp.id].offDays;
+        if (off < emp.requiredOff) {
+          alerts.push({
+            type: 'err',
+            dateStr: null,
+            text: `${emp.name}（${emp.type}）本月應休 ${emp.requiredOff} 天，目前僅排休 ${off} 天（還差 ${emp.requiredOff - off} 天）。`
+          });
+        }
+      });
+
+      const pct = totalRequiredSlots > 0 ? Math.round((totalFilledSlots / totalRequiredSlots) * 100) : 100;
+      return { alerts, cellViolations, dateStatus, empStats, coveragePct: pct };
+    }
+
+    /* ========================
+       RENDER FUNCTIONS
+       ======================== */
+    function renderAll() {
+      latestValidation = validateMonth();
+      renderKPIs();
+      renderScheduleTable();
+      renderAttendancePanel();
+      renderStaffList();
+      renderRulesUI();
+      renderAlertsTab();
+    }
+
+    function renderKPIs() {
+      const kpiCov = document.getElementById('kpiCoverage');
+      kpiCov.textContent = `人力達成：${latestValidation.coveragePct}%`;
+      kpiCov.className = latestValidation.coveragePct === 100 ? 'kpi-pill ok' : 'kpi-pill warn';
+
+      const count = latestValidation.alerts.length;
+      const kpiVio = document.getElementById('kpiViolations');
+      kpiVio.textContent = count === 0 ? '規則：全部符合 ✓' : `警示：${count} 項`;
+      kpiVio.className = count === 0 ? 'kpi-pill ok' : 'kpi-pill warn';
+
+      const badge = document.getElementById('alertTabBadge');
+      badge.textContent = count;
+      badge.className = count === 0 ? 'badge-count zero' : 'badge-count';
+
+      const mobBadge = document.getElementById('mobAlertBadge');
+      mobBadge.textContent = count;
+      mobBadge.className = count === 0 ? 'badge-count zero' : 'badge-count';
+    }
+
+    function renderScheduleTable() {
+      const days = getDaysInMonth(state.currentMonth);
+      const emps = state.employees;
+      const table = document.getElementById('scheduleTable');
+
+      let thead = `<thead><tr><th class="col-date">日期</th>`;
+      emps.forEach(emp => {
+        const typeCls = `type-${emp.type || '正職'}`;
+        thead += `
+          <th>
+            <button class="emp-th-btn" onclick="focusStaffEditor('${emp.id}')" title="點擊於人員管理編輯 ${escapeHtml(emp.name)}">
+              <span class="emp-th-name">${escapeHtml(emp.name)}</span>
+              <span class="type-badge ${typeCls}">${escapeHtml(emp.type || '正職')}</span>
+            </button>
+          </th>`;
+      });
+      thead += `<th style="min-width:140px;">每日人力檢核</th></tr></thead>`;
+
+      let tbody = `<tbody>`;
+      days.forEach(d => {
+        const isToday = d.dateStr === state.todayStr;
+        const rowCls = `${d.isWeekend ? 'is-weekend' : ''} ${isToday ? 'is-today' : ''}`;
+        const todayTag = isToday ? ' <span style="font-size:10px;background:var(--fm-blue);color:#fff;padding:1px 4px;border-radius:3px;margin-left:2px;">今</span>' : '';
+
+        tbody += `<tr id="row_${d.dateStr}" class="${rowCls}">`;
+        tbody += `<td class="col-date">${d.label}${todayTag}</td>`;
+
+        emps.forEach(emp => {
+          const cell = getCell(d.dateStr, emp.id);
+          const vioKey = `${d.dateStr}_${emp.id}`;
+          const vios = latestValidation.cellViolations[vioKey];
+          const vioClass = vios ? 'cell-violation' : '';
+          const vioTitle = vios ? `title="⚠️ ${escapeHtml(vios.join('；'))}"` : '';
+
+          let pillCls = 'shift-off';
+          let displayTxt = '休';
+          let customTag = '';
+
+          if (cell.status === '臨時請假') {
+            pillCls = 'shift-leave';
+            displayTxt = `請假 (${cell.shift})`;
+          } else if (cell.shift !== '休') {
+            const cat = getShiftCategory(cell.shift);
+            if (cat === '07-15') pillCls = 'shift-07';
+            else if (cat === '15-23') pillCls = 'shift-15';
+            else pillCls = 'shift-23';
+            displayTxt = cell.shift;
+
+            if (!SHIFTS.includes(cell.shift)) {
+              const hrs = calcShiftHours(cell.shift);
+              customTag = `<span class="shift-custom-badge">彈性 ${hrs}h</span>`;
+            }
+          }
+
+          const attBadge = cell.status === '遲到' ? `<span class="att-badge">⏰ 遲到</span>` : '';
+
+          tbody += `
+            <td class="shift-cell ${vioClass}" ${vioTitle} onclick="openPopover(event, '${d.dateStr}', '${emp.id}')">
+              <div class="shift-pill ${pillCls}">
+                <span>${escapeHtml(displayTxt)}</span>
+                ${customTag}
+                ${attBadge}
+              </div>
+            </td>`;
+        });
+
+        const ds = latestValidation.dateStatus[d.dateStr];
+        if (ds.ok) {
+          tbody += `<td class="col-status status-ok">✓ 人力與規則正常</td>`;
+        } else {
+          tbody += `<td class="col-status status-err">⚠ ${ds.msgs.map(escapeHtml).join('<br>')}</td>`;
+        }
+
+        tbody += `</tr>`;
+      });
+      tbody += `</tbody>`;
+
+      let tfoot = `<tfoot><tr><td class="col-date">📌 應休天數提醒<br><span style="font-weight:400;font-size:10px;">(每人最下方)</span></td>`;
+      emps.forEach(emp => {
+        const stat = latestValidation.empStats[emp.id] || { offDays: 0, workDays: 0, totalHours: 0 };
+        const diff = stat.offDays - emp.requiredOff;
+        const statusHtml = diff >= 0
+          ? `<span class="leave-status-ok">已休 ${stat.offDays} 天 ✓</span>`
+          : `<span class="leave-status-short">已休 ${stat.offDays} 天 (差 ${Math.abs(diff)} 天)</span>`;
+
+        tfoot += `
+          <td>
+            <div class="leave-reminder-box">
+              <span class="leave-target">應休 ${emp.requiredOff} 天</span>
+              ${statusHtml}
+              <span style="font-size:11px; color:var(--fm-text-muted);">${stat.workDays} 班 / ${stat.totalHours}h</span>
+            </div>
+          </td>`;
+      });
+      tfoot += `<td style="font-size:11px; color:var(--fm-text-muted); text-align:left; padding-left:8px;">提醒店長：請確認下方每位人員均達標應休天數</td></tr></tfoot>`;
+
+      table.innerHTML = thead + tbody + tfoot;
+    }
+
+    function renderAttendancePanel() {
+      const dateStr = document.getElementById('attDatePicker').value || state.todayStr;
+      const body = document.getElementById('attendancePanelBody');
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const wd = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+
+      let html = `<div style="font-size:12px; color:var(--fm-blue-dark); font-weight:700; margin-bottom:8px;">檢視日期：${m}/${String(d).padStart(2, '0')} (${wd})</div>`;
+
+      SHIFTS.forEach(shift => {
+        const req = Number(state.rules.headcount[shift]) || 0;
+        const activeWorkers = [];
+        const leaveWorkers = [];
+
+        state.employees.forEach(emp => {
+          const c = getCell(dateStr, emp.id);
+          if (c.shift !== '休' && getShiftCategory(c.shift) === shift) {
+            if (c.status === '臨時請假') leaveWorkers.push({ emp, c });
+            else activeWorkers.push({ emp, c });
+          }
+        });
+
+        const isShort = activeWorkers.length < req;
+        html += `<div class="att-slot-card">
+          <div class="att-slot-header">
+            <span>${shift}</span>
+            <span style="color:${isShort ? 'var(--fm-danger)' : 'var(--fm-green-dark)'};">
+              出勤 ${activeWorkers.length} / 需求 ${req} 人 ${isShort ? '⚠ 缺人' : '✓'}
+            </span>
+          </div>`;
+
+        if (activeWorkers.length === 0 && leaveWorkers.length === 0) {
+          html += `<div style="font-size:12px; color:var(--fm-text-muted); padding:3px 0;">此時段尚未排入人員</div>`;
+        }
+
+        activeWorkers.forEach(({ emp, c }) => {
+          const customNote = c.shift !== shift ? ` <span style="font-size:11px; color:var(--fm-blue-dark);">(${c.shift})</span>` : '';
+          html += `
+            <div class="att-emp-row">
+              <span>
+                <strong>${escapeHtml(emp.name)}</strong>
+                <span class="type-badge type-${emp.type || '正職'}" style="margin-left:4px;">${escapeHtml(emp.type || '正職')}</span>${customNote}
+              </span>
+              <select class="input-ctrl" style="padding:3px 6px; font-size:12px;" onchange="updateAttendanceStatus('${dateStr}', '${emp.id}', this.value)">
+                <option value="正常" ${c.status === '正常' ? 'selected' : ''}>🟢 正常出勤</option>
+                <option value="遲到" ${c.status === '遲到' ? 'selected' : ''}>🟡 遲到</option>
+                <option value="臨時請假" ${c.status === '臨時請假' ? 'selected' : ''}>🔴 臨時請假</option>
+              </select>
+            </div>`;
+        });
+
+        leaveWorkers.forEach(({ emp, c }) => {
+          html += `
+            <div class="att-emp-row" style="border-color:#FCA5A5; background:var(--fm-danger-light);">
+              <span style="color:var(--fm-danger);"><strong>${escapeHtml(emp.name)}</strong>（${c.shift} 請假）</span>
+              <button class="btn btn-outline btn-sm" onclick="updateAttendanceStatus('${dateStr}', '${emp.id}', '正常')">恢復出勤</button>
+            </div>`;
+        });
+
+        if (isShort) {
+          const teamIds = activeWorkers.map(w => w.emp.id);
+          const subs = state.employees.filter(emp => {
+            const c = getCell(dateStr, emp.id);
+            if (c.shift !== '休') return false;
+            const allowed = state.rules.specificShifts[emp.id];
+            if (allowed && allowed.length > 0 && !allowed.includes(shift)) return false;
+            if (teamIds.some(tid => isIncompatible(emp.id, tid))) return false;
+            return true;
+          });
+
+          subs.sort((a, b) => (a.type === '支援' ? -1 : 1) - (b.type === '支援' ? -1 : 1));
+
+          html += `<div class="sub-suggest-box">
+            <strong>💡 可立即支援代班人員（已自動過濾規則衝突）：</strong>
+            <div class="sub-btn-list">`;
+          if (subs.length === 0) {
+            html += `<span style="color:var(--fm-danger);">目前無完全符合規則的空班人員，請至班表手動協調。</span>`;
+          } else {
+            subs.forEach(s => {
+              const badge = s.type === '支援' ? '[支援] ' : '';
+              html += `<button class="btn btn-blue btn-sm" onclick="assignSubstitute('${dateStr}', '${s.id}', '${shift}')">+ 指派 ${badge}${escapeHtml(s.name)}</button>`;
+            });
+          }
+          html += `</div></div>`;
+        }
+
+        html += `</div>`;
+      });
+
+      body.innerHTML = html;
+    }
+
+    function renderStaffList() {
+      const counts = { '正職': 0, '兼職': 0, '支援': 0 };
+      state.employees.forEach(e => {
+        const t = e.type || '正職';
+        counts[t] = (counts[t] || 0) + 1;
+      });
+      document.getElementById('staffTypeSummary').textContent =
+        `共 ${state.employees.length} 人 (正職${counts['正職']} / 兼職${counts['兼職']} / 支援${counts['支援']})`;
+
+      const container = document.getElementById('staffListContainer');
+      let html = '';
+      state.employees.forEach(emp => {
+        const stat = latestValidation.empStats[emp.id] || { offDays: 0, workDays: 0, totalHours: 0 };
+        const empType = emp.type || '正職';
+        html += `
+          <div class="staff-card-row" id="staff_card_${emp.id}">
+            <div class="staff-row-top">
+              <input type="text"
+                class="staff-name-input"
+                id="staff_name_input_${emp.id}"
+                value="${escapeHtml(emp.name)}"
+                title="編輯人員姓名"
+                onchange="updateStaffName('${emp.id}', this.value, this)" />
+              <select class="staff-type-select type-${empType}"
+                title="設定人員類型"
+                onchange="updateStaffType('${emp.id}', this.value)">
+                <option value="正職" ${empType === '正職' ? 'selected' : ''}>正職</option>
+                <option value="兼職" ${empType === '兼職' ? 'selected' : ''}>兼職</option>
+                <option value="支援" ${empType === '支援' ? 'selected' : ''}>支援</option>
+              </select>
+              <button class="btn btn-danger-outline btn-sm" onclick="removeStaff('${emp.id}')" title="移除人員">✕</button>
+            </div>
+            <div class="staff-row-bottom">
+              <label>
+                應休 <input type="number" min="0" max="31" value="${emp.requiredOff}" class="inline-input num" onchange="updateStaffOff('${emp.id}', this.value)" /> 天
+              </label>
+              <span>已休 ${stat.offDays} 天｜${stat.workDays} 班 (${stat.totalHours}h)</span>
+            </div>
+          </div>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderRulesUI() {
+      document.getElementById('ruleHead07').value = state.rules.headcount['07-15'];
+      document.getElementById('ruleHead15').value = state.rules.headcount['15-23'];
+      document.getElementById('ruleHead23').value = state.rules.headcount['23-07'];
+      document.getElementById('ruleDefaultOff').value = state.rules.defaultRequiredOff;
+      document.getElementById('ruleCheckConsecutive').checked = state.rules.enableMaxConsecutive;
+      document.getElementById('ruleMaxConsecutive').value = state.rules.maxConsecutiveDays;
+      document.getElementById('ruleCheckTurnaround').checked = state.rules.avoidNightToMorning;
+
+      const empOpts = state.employees.map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${e.type || '正職'})</option>`).join('');
+      document.getElementById('specStaffSelect').innerHTML = empOpts;
+      document.getElementById('incompA').innerHTML = empOpts;
+      document.getElementById('incompB').innerHTML = empOpts;
+      if (state.employees.length > 1) {
+        document.getElementById('incompB').selectedIndex = 1;
+      }
+
+      const specList = document.getElementById('specificShiftRuleList');
+      const specEntries = Object.entries(state.rules.specificShifts);
+      if (specEntries.length === 0) {
+        specList.innerHTML = `<p style="font-size:12px; color:var(--fm-text-muted);">目前尚未設定特定時段限制。</p>`;
+      } else {
+        specList.innerHTML = specEntries.map(([empId, shifts]) => {
+          const emp = state.employees.find(e => e.id === empId);
+          if (!emp) return '';
+          return `
+            <div class="rule-list-item">
+              <span><strong>${escapeHtml(emp.name)}</strong> 只上 <strong>${shifts.join('、')}</strong> 的班。</span>
+              <button class="btn btn-danger-outline btn-sm" onclick="removeSpecificShiftRule('${empId}')">刪除</button>
+            </div>`;
+        }).join('');
+      }
+
+      const incompList = document.getElementById('incompatibleRuleList');
+      if (state.rules.incompatiblePairs.length === 0) {
+        incompList.innerHTML = `<p style="font-size:12px; color:var(--fm-text-muted);">目前尚未設定避開上班組合。</p>`;
+      } else {
+        incompList.innerHTML = state.rules.incompatiblePairs.map(([idA, idB], idx) => {
+          const empA = state.employees.find(e => e.id === idA);
+          const empB = state.employees.find(e => e.id === idB);
+          if (!empA || !empB) return '';
+          return `
+            <div class="rule-list-item">
+              <span><strong>${escapeHtml(empA.name)}</strong> 和 <strong>${escapeHtml(empB.name)}</strong> 不適合排在同時段一起上班。</span>
+              <button class="btn btn-danger-outline btn-sm" onclick="removeIncompatibleRule(${idx})">刪除</button>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function renderAlertsTab() {
+      const container = document.getElementById('validationReportBody');
+      const alerts = latestValidation.alerts;
+      if (alerts.length === 0) {
+        container.innerHTML = `<div style="padding:18px; text-align:center; color:var(--fm-green-dark); background:var(--fm-green-light); border-radius:8px; font-weight:600;">
+          ✓ 太棒了！本月所有排班完全符合時段人力、休假天數與白話文排班規則。
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = alerts.map(a => {
+        const jumpBtn = a.dateStr
+          ? `<button class="btn btn-outline btn-sm" onclick="jumpToDate('${a.dateStr}')">定位該日</button>`
+          : '';
+        return `
+          <div class="alert-item ${a.type === 'warn' ? 'warn' : ''}">
+            <span>${escapeHtml(a.text)}</span>
+            ${jumpBtn}
+          </div>`;
+      }).join('');
+    }
+
+    /* ========================
+       USER INTERACTIONS & STAFF EDITING
+       ======================== */
+    function switchTab(tabName) {
+      document.querySelectorAll('.left-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.toggle('active', pane.id === `tab-${tabName}`);
+      });
+    }
+
+    function focusStaffEditor(empId) {
+      if (isMobileViewport()) setMobileView('editor');
+      switchTab('staff');
+      setTimeout(() => {
+        const card = document.getElementById(`staff_card_${empId}`);
+        const input = document.getElementById(`staff_name_input_${empId}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('focus-highlight');
+          setTimeout(() => card.classList.remove('focus-highlight'), 1800);
+        }
+        if (input) input.focus();
+      }, 60);
+    }
+
+    function changeMonth(newMonth) {
+      if (!newMonth) return;
+      state.currentMonth = newMonth;
+      document.getElementById('attDatePicker').value = `${newMonth}-01`;
+      saveState();
+      renderAll();
+    }
+
+    function clearMonthSchedule() {
+      if (!confirm('確定要清空本月所有已排班次嗎？')) return;
+      const days = getDaysInMonth(state.currentMonth);
+      days.forEach(d => {
+        delete state.schedule[d.dateStr];
+      });
+      saveState();
+      renderAll();
+    }
+
+    function openPopover(event, dateStr, empId) {
+      event.stopPropagation();
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+
+      activePopoverTarget = { dateStr, empId };
+      const [, m, d] = dateStr.split('-');
+      document.getElementById('popoverLabel').textContent = `${Number(m)}/${d}｜${emp.name} (${emp.type || '正職'})`;
+
+      const currentCell = getCell(dateStr, empId);
+      let initStart = '07';
+      let initEnd = '15';
+      if (currentCell.shift && currentCell.shift !== '休' && currentCell.shift.includes('-')) {
+        const [s, e] = currentCell.shift.split('-');
+        initStart = s.padStart(2, '0');
+        initEnd = e.padStart(2, '0');
+      }
+      document.getElementById('customStartHour').value = initStart;
+      document.getElementById('customEndHour').value = initEnd;
+      updateCustomPreview();
+
+      document.getElementById('attDatePicker').value = dateStr;
+      renderAttendancePanel();
+
+      const pop = document.getElementById('cellPopover');
+      const backdrop = document.getElementById('popoverBackdrop');
+      pop.classList.add('open');
+
+      if (window.innerWidth <= 640) {
+        backdrop.classList.add('open');
+        pop.style.top = '';
+        pop.style.left = '';
+      } else {
+        backdrop.classList.remove('open');
+        const rect = event.currentTarget.getBoundingClientRect();
+        let top = rect.bottom + 4;
+        let left = rect.left;
+        if (top + 370 > window.innerHeight) top = Math.max(10, rect.top - 370);
+        if (left + 270 > window.innerWidth) left = window.innerWidth - 275;
+        pop.style.top = `${Math.max(10, top)}px`;
+        pop.style.left = `${Math.max(10, left)}px`;
+      }
+    }
+
+    function closePopover() {
+      document.getElementById('cellPopover').classList.remove('open');
+      document.getElementById('popoverBackdrop').classList.remove('open');
+      activePopoverTarget = null;
+    }
+
+    function onCustomStartChange() {
+      const startVal = parseInt(document.getElementById('customStartHour').value, 10);
+      const autoEnd = (startVal + 8) % 24;
+      document.getElementById('customEndHour').value = String(autoEnd).padStart(2, '0');
+      updateCustomPreview();
+    }
+
+    function onCustomEndChange() {
+      updateCustomPreview();
+    }
+
+    function updateCustomPreview() {
+      const s = document.getElementById('customStartHour').value;
+      const e = document.getElementById('customEndHour').value;
+      const range = `${s}-${e}`;
+      document.getElementById('customPreviewBadge').textContent = range;
+      document.getElementById('customApplyBtnLabel').textContent = range;
+    }
+
+    function applyCustomHours() {
+      if (!activePopoverTarget) return;
+      const s = document.getElementById('customStartHour').value;
+      const e = document.getElementById('customEndHour').value;
+      const customShift = `${s}-${e}`;
+      const { dateStr, empId } = activePopoverTarget;
+      const current = getCell(dateStr, empId);
+      const keepStatus = current.status === '遲到' ? '遲到' : '正常';
+      setCell(dateStr, empId, customShift, keepStatus);
+      closePopover();
+      saveState();
+      renderAll();
+    }
+
+    function applyCellEdit(shift, status) {
+      if (!activePopoverTarget) return;
+      const { dateStr, empId } = activePopoverTarget;
+      setCell(dateStr, empId, shift, status);
+      closePopover();
+      saveState();
+      renderAll();
+    }
+
+    function applyCellStatus(status) {
+      if (!activePopoverTarget) return;
+      const { dateStr, empId } = activePopoverTarget;
+      const current = getCell(dateStr, empId);
+      if (current.shift === '休') {
+        alert('該員當天原本排休，請先指派上班時段才能標記出勤狀態。');
+        return;
+      }
+      setCell(dateStr, empId, current.shift, status);
+      closePopover();
+      saveState();
+      renderAll();
+    }
+
+    function updateAttendanceStatus(dateStr, empId, newStatus) {
+      const current = getCell(dateStr, empId);
+      setCell(dateStr, empId, current.shift, newStatus);
+      saveState();
+      renderAll();
+    }
+
+    function assignSubstitute(dateStr, empId, shift) {
+      setCell(dateStr, empId, shift, '正常');
+      saveState();
+      renderAll();
+    }
+
+    function onNewStaffTypeChange(typeVal) {
+      const offInput = document.getElementById('newStaffOff');
+      if (typeVal === '正職') offInput.value = state.rules.defaultRequiredOff;
+      else if (typeVal === '兼職') offInput.value = 10;
+      else if (typeVal === '支援') offInput.value = 0;
+    }
+
+    function addStaff() {
+      const nameInput = document.getElementById('newStaffName');
+      const typeSelect = document.getElementById('newStaffType');
+      const offInput = document.getElementById('newStaffOff');
+      const name = nameInput.value.trim();
+      if (!name) return alert('請輸入人員姓名');
+      const type = STAFF_TYPES.includes(typeSelect.value) ? typeSelect.value : '正職';
+      const parsedOff = parseInt(offInput.value, 10);
+      const reqOff = isNaN(parsedOff) ? state.rules.defaultRequiredOff : Math.max(0, Math.min(31, parsedOff));
+
+      const id = 'e_' + Date.now();
+      state.employees.push({ id, name, type, requiredOff: reqOff });
+      nameInput.value = '';
+      saveState();
+      renderAll();
+    }
+
+    function updateStaffName(empId, newName, inputEl) {
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+      const trimmed = newName.trim();
+      if (!trimmed) {
+        alert('人員姓名不可為空白！');
+        if (inputEl) inputEl.value = emp.name;
+        return;
+      }
+      emp.name = trimmed;
+      saveState();
+      renderAll();
+    }
+
+    function updateStaffType(empId, newType) {
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+      if (STAFF_TYPES.includes(newType)) {
+        emp.type = newType;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function removeStaff(empId) {
+      if (state.employees.length <= 1) return alert('至少需保留一位人員。');
+      if (!confirm('確定要移除此人員嗎？其相關規則也會一併移除。')) return;
+      state.employees = state.employees.filter(e => e.id !== empId);
+      delete state.rules.specificShifts[empId];
+      state.rules.incompatiblePairs = state.rules.incompatiblePairs.filter(([a, b]) => a !== empId && b !== empId);
+      saveState();
+      renderAll();
+    }
+
+    function updateStaffOff(empId, val) {
+      const emp = state.employees.find(e => e.id === empId);
+      if (emp) {
+        emp.requiredOff = Math.max(0, Math.min(31, Number(val) || 0));
+        saveState();
+        renderAll();
+      }
+    }
+
+    function updateHeadcount(shift, val) {
+      state.rules.headcount[shift] = Math.max(0, Math.min(10, Number(val) || 0));
+      saveState();
+      renderAll();
+    }
+
+    function updateDefaultOff(val) {
+      const num = Math.max(0, Math.min(31, Number(val) || 0));
+      state.rules.defaultRequiredOff = num;
+      if (document.getElementById('newStaffType').value === '正職') {
+        document.getElementById('newStaffOff').value = num;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function toggleRuleBool(key, checked) {
+      state.rules[key] = checked;
+      saveState();
+      renderAll();
+    }
+
+    function updateRuleNum(key, val) {
+      state.rules[key] = Math.max(1, Number(val) || 6);
+      saveState();
+      renderAll();
+    }
+
+    function addSpecificShiftRule() {
+      const empId = document.getElementById('specStaffSelect').value;
+      const checked = Array.from(document.querySelectorAll('.spec-shift-chk:checked')).map(c => c.value);
+      if (checked.length === 0 || checked.length === 3) {
+        alert('請勾選 1 至 2 個限定時段（若三個都能上則無須限制）。');
+        return;
+      }
+      state.rules.specificShifts[empId] = checked;
+      document.querySelectorAll('.spec-shift-chk').forEach(c => (c.checked = false));
+      saveState();
+      renderAll();
+    }
+
+    function removeSpecificShiftRule(empId) {
+      delete state.rules.specificShifts[empId];
+      saveState();
+      renderAll();
+    }
+
+    function addIncompatibleRule() {
+      const a = document.getElementById('incompA').value;
+      const b = document.getElementById('incompB').value;
+      if (a === b) return alert('請選擇兩位不同的人員！');
+      if (isIncompatible(a, b)) return alert('此組合已在避開清單中。');
+      state.rules.incompatiblePairs.push([a, b]);
+      saveState();
+      renderAll();
+    }
+
+    function removeIncompatibleRule(idx) {
+      state.rules.incompatiblePairs.splice(idx, 1);
+      saveState();
+      renderAll();
+    }
+
+    function jumpToDate(dateStr) {
+      if (isMobileViewport()) {
+        setMobileView('schedule');
+      } else if (document.body.classList.contains('preview-collapsed')) {
+        setPreviewCollapsed(false, true);
+      }
+      setTimeout(() => {
+        const row = document.getElementById(`row_${dateStr}`);
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          row.classList.remove('row-highlight');
+          void row.offsetWidth;
+          row.classList.add('row-highlight');
+        }
+      }, 60);
+    }
+
+    function exportCSV() {
+      const days = getDaysInMonth(state.currentMonth);
+      const emps = state.employees;
+      const rows = [];
+
+      rows.push(['日期', ...emps.map(e => `${e.name}(${e.type || '正職'})`), '每日檢核']);
+
+      days.forEach(d => {
+        const line = [d.label];
+        emps.forEach(emp => {
+          const c = getCell(d.dateStr, emp.id);
+          let txt = c.shift;
+          if (c.status === '臨時請假') txt = `請假(${c.shift})`;
+          else if (c.status === '遲到') txt = `${c.shift}(遲到)`;
+          line.push(txt);
+        });
+        const ds = latestValidation.dateStatus[d.dateStr];
+        line.push(ds.ok ? '正常' : ds.msgs.join(' / '));
+        rows.push(line);
+      });
+
+      rows.push([
+        '應休/已休提醒',
+        ...emps.map(e => {
+          const st = latestValidation.empStats[e.id] || { offDays: 0, totalHours: 0 };
+          return `應休${e.requiredOff}天 / 已休${st.offDays}天 / ${st.totalHours}h`;
+        }),
+        ''
+      ]);
+
+      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `全家便利商店_排班表_${state.currentMonth}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

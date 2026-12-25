@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
@@ -20,8 +21,12 @@
       --fm-night-light: #EEF2FF;
       --fm-support: #C2410C;
       --fm-support-light: #FFF7ED;
-      --fm-off-bg: #FFFF00;       /* 休班螢光黃 */
+      --fm-reqoff-bg: #F97316;     /* 橘色【指休】 */
+      --fm-reqoff-border: #EA580C;
+      --fm-off-bg: #FFFF00;        /* 休班螢光黃 */
       --fm-off-border: #D9D900;
+      --fm-week-green: #DFF4E6;    /* 週次交錯-柔綠底色 */
+      --fm-week-green-date: #D0EEDB;
       --fm-bg: #F3F6F8;
       --fm-surface: #FFFFFF;
       --fm-border: #DDE4EA;
@@ -34,7 +39,7 @@
       --radius-sm: 6px;
       --radius-md: 10px;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.14);
+      --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.22);
     }
 
     * {
@@ -75,7 +80,7 @@
       flex-shrink: 0;
     }
 
-    /* Left Panel Compact Header (Replaces Global Topbar so Schedule has zero banner above it) */
+    /* Left Panel Compact Header */
     .left-header {
       padding: 10px 12px;
       border-bottom: 1px solid var(--fm-border);
@@ -138,10 +143,9 @@
     }
 
     .left-actions-row {
-      display: flex;
-      align-items: center;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 6px;
-      flex-wrap: wrap;
     }
 
     .left-kpi-row {
@@ -201,7 +205,7 @@
       display: inline-block;
     }
 
-    /* Mobile / Tablet Mode Switcher (hidden on Desktop) */
+    /* Mobile / Tablet Mode Switcher */
     .mobile-view-switcher {
       display: none;
       background: #FFFFFF;
@@ -312,7 +316,7 @@
       border: 1px solid #FED7AA;
     }
 
-    /* Main Split Workspace (Flexbox for Smooth Draggable Resizing + Collapse) */
+    /* Main Split Workspace */
     .workspace {
       display: flex;
       flex: 1;
@@ -333,7 +337,7 @@
       overflow: hidden;
     }
 
-    /* 4 Equal Top-Level Tabs */
+    /* 4 Top-Level Tabs */
     .left-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -462,7 +466,6 @@
       border-color: var(--fm-blue);
     }
 
-    /* Collapsed Preview State (Desktop) */
     body.preview-collapsed .left-panel {
       flex: 1;
       width: auto !important;
@@ -493,7 +496,7 @@
       border-color: var(--fm-green-dark);
     }
 
-    /* Cards inside Left Panel */
+    /* Cards */
     .card {
       background: #FFFFFF;
       border: 1px solid var(--fm-border);
@@ -592,26 +595,40 @@
     }
 
     .shift-checkbox-group {
-      display: inline-flex;
+      display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      margin: 4px 0;
+      margin: 6px 0;
     }
 
     .shift-chip-check {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 4px;
       border: 1px solid var(--fm-border);
       background: #FFFFFF;
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       user-select: none;
     }
     .shift-chip-check input {
       accent-color: var(--fm-green);
+    }
+
+    .rule-custom-shift-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
     }
 
     .input-ctrl {
@@ -672,7 +689,7 @@
       margin-top: 6px;
     }
 
-    /* Staff Editable Card Rows */
+    /* Staff List Rows in 人員管理 Tab */
     .staff-summary-pills {
       font-size: 11px;
       color: var(--fm-text-muted);
@@ -682,69 +699,46 @@
     .staff-card-row {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 8px 10px;
+      gap: 5px;
+      padding: 9px 10px;
       border: 1px solid var(--fm-border);
       border-radius: var(--radius-sm);
       margin-bottom: 7px;
       background: #FFFFFF;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .staff-card-row.focus-highlight {
+    .staff-card-row:hover {
       border-color: var(--fm-blue);
-      box-shadow: 0 0 0 3px rgba(0, 140, 214, 0.18);
+      background: #FAFCFE;
     }
 
     .staff-row-top {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .staff-name-trigger {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .staff-name-input {
-      width: 100%;
-      padding: 5px 8px;
-      border: 1px solid #CBD5E1;
-      border-radius: 4px;
-      font-size: 13px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
       font-weight: 700;
       color: var(--fm-text);
-      font-family: inherit;
-      background: #F8FAFC;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .staff-name-input:focus {
-      outline: none;
-      background: #FFFFFF;
-      border-color: var(--fm-blue);
-    }
-
-    .staff-type-select {
-      padding: 5px 6px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: inherit;
       cursor: pointer;
+      text-align: left;
+      padding: 2px 0;
     }
-    .staff-type-select.type-正職 {
-      background: var(--fm-green-light);
-      color: var(--fm-green-dark);
-      border: 1px solid #B7E4C7;
-    }
-    .staff-type-select.type-兼職 {
-      background: var(--fm-blue-light);
+    .staff-name-trigger:hover {
       color: var(--fm-blue-dark);
-      border: 1px solid #B6E0FA;
-    }
-    .staff-type-select.type-支援 {
-      background: var(--fm-support-light);
-      color: var(--fm-support);
-      border: 1px solid #FED7AA;
+      text-decoration: underline;
     }
 
-    .staff-row-bottom {
+    .staff-row-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -765,7 +759,7 @@
       gap: 7px;
     }
 
-    /* Right Panel: Pure Schedule Preview (ZERO banner above!) */
+    /* Right Panel: Pure Schedule Preview */
     .right-panel {
       display: flex;
       flex-direction: column;
@@ -777,7 +771,6 @@
       background: var(--fm-surface);
     }
 
-    /* Schedule Table Container */
     .schedule-table-wrap {
       flex: 1;
       min-height: 0;
@@ -796,14 +789,13 @@
 
     table.schedule-table th,
     table.schedule-table td {
-      border-right: 1px solid #E2E8F0;
-      border-bottom: 1px solid #E2E8F0;
+      border-right: 1px solid #CBD5E1;
+      border-bottom: 1px solid #CBD5E1;
       padding: 5px 7px;
       text-align: center;
       vertical-align: middle;
     }
 
-    /* Sticky Header */
     table.schedule-table thead th {
       position: sticky;
       top: 0;
@@ -835,19 +827,26 @@
       text-decoration: underline;
     }
 
-    /* Sticky Left Date Column */
     table.schedule-table th.col-date,
     table.schedule-table td.col-date {
       position: sticky;
       left: 0;
       z-index: 8;
       background: #FFFFFF;
-      min-width: 108px;
+      min-width: 118px;
+      max-width: 145px;
       font-weight: 600;
       text-align: left;
-      padding-left: 10px;
+      padding: 5px 8px 5px 10px;
       border-right: 2px solid var(--fm-border);
-      white-space: nowrap;
+    }
+
+    table.schedule-table td.col-date {
+      cursor: pointer;
+      transition: filter 0.12s;
+    }
+    table.schedule-table td.col-date:hover {
+      filter: brightness(0.96);
     }
 
     table.schedule-table thead th.col-date {
@@ -855,7 +854,6 @@
       background: #F1F5F9;
     }
 
-    /* Sticky Footer (Leave Days Reminder at the bottom of each person!) */
     table.schedule-table tfoot td {
       position: sticky;
       bottom: 0;
@@ -874,18 +872,74 @@
       background: var(--fm-green-light);
       color: var(--fm-green-dark);
       font-weight: 700;
+      cursor: default;
+    }
+    table.schedule-table tfoot td.col-date:hover {
+      filter: none;
     }
 
-    /* Row Styles */
+    /* Alternating Weekly Row Backgrounds (綠、白、綠、白交錯) */
+    tr.week-even td {
+      background-color: var(--fm-week-green);
+    }
+    tr.week-even td.col-date {
+      background-color: var(--fm-week-green-date);
+    }
+    tr.week-odd td {
+      background-color: #FFFFFF;
+    }
+    tr.week-odd td.col-date {
+      background-color: #FFFFFF;
+    }
+    tr.week-start td {
+      border-top: 2px solid #7CC49A;
+    }
+
     tr.is-weekend td.col-date {
-      background: #F8FAFC;
       color: var(--fm-blue-dark);
     }
 
     tr.is-today td.col-date {
-      background: var(--fm-blue-light);
-      color: var(--fm-blue-dark);
       border-left: 4px solid var(--fm-blue);
+      padding-left: 7px;
+    }
+
+    .week-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+      background: rgba(0, 160, 65, 0.14);
+      color: var(--fm-green-dark);
+      vertical-align: middle;
+    }
+    tr.week-odd .week-badge {
+      background: #E2E8F0;
+      color: #475569;
+    }
+
+    .date-line-main {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .date-note-tag {
+      margin-top: 3px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #FEF3C7;
+      border: 1px solid #FCD34D;
+      color: #92400E;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: normal;
+      word-break: break-word;
     }
 
     tr.row-highlight td {
@@ -896,15 +950,14 @@
       50% { background-color: #FEF08A; }
     }
 
-    /* Shift Cells */
     td.shift-cell {
       cursor: pointer;
-      transition: background 0.12s;
+      transition: filter 0.12s;
       padding: 4px 5px;
       touch-action: manipulation;
     }
     td.shift-cell:hover {
-      background: #F1F5F9;
+      filter: brightness(0.95);
     }
 
     .shift-pill {
@@ -921,27 +974,40 @@
       border: 1px solid transparent;
       position: relative;
       white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
     }
 
     .shift-07 {
-      background: var(--fm-green-light);
+      background: #F0FDF4;
       color: var(--fm-green-dark);
-      border-color: #BCE8CC;
+      border-color: #6EE7B7;
     }
     .shift-15 {
       background: var(--fm-blue-light);
       color: var(--fm-blue-dark);
-      border-color: #B6E0FA;
+      border-color: #7DD3FC;
     }
     .shift-23 {
       background: var(--fm-night-light);
       color: var(--fm-night);
-      border-color: #C7D2FE;
+      border-color: #A5B4FC;
     }
     .shift-off {
       background: var(--fm-off-bg);
       color: #1E293B;
       border-color: var(--fm-off-border);
+      font-weight: 700;
+    }
+    .shift-reqoff {
+      background: var(--fm-reqoff-bg);
+      color: #FFFFFF;
+      border-color: var(--fm-reqoff-border);
+      font-weight: 700;
+    }
+    .shift-support-cover {
+      background: var(--fm-support-light);
+      color: var(--fm-support);
+      border: 1px solid #FDBA74;
       font-weight: 700;
     }
     .shift-leave {
@@ -953,8 +1019,7 @@
     .shift-custom-badge {
       font-size: 10px;
       font-weight: 600;
-      color: #0F172A;
-      opacity: 0.7;
+      opacity: 0.85;
       margin-top: 1px;
     }
 
@@ -973,7 +1038,6 @@
       outline-offset: -2px;
     }
 
-    /* Coverage Status Column */
     td.col-status {
       min-width: 145px;
       font-size: 11px;
@@ -991,7 +1055,6 @@
       line-height: 1.4;
     }
 
-    /* Footer Leave Reminder Badges */
     .leave-reminder-box {
       display: flex;
       flex-direction: column;
@@ -1020,7 +1083,211 @@
       font-size: 11px;
     }
 
-    /* Popover Backdrop (used on Mobile) */
+    /* ===========================
+       CENTERED STAFF DETAIL MODAL
+       =========================== */
+    .staff-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .staff-modal-backdrop.open {
+      display: flex;
+    }
+
+    .staff-modal {
+      background: #FFFFFF;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      width: min(94vw, 720px);
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--fm-border);
+    }
+
+    .staff-modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--fm-border);
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .staff-modal-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--fm-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--fm-border);
+      background: #FFFFFF;
+      color: var(--fm-text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close-btn:hover {
+      background: var(--fm-danger-light);
+      color: var(--fm-danger);
+      border-color: #FECACA;
+    }
+
+    .staff-modal-body {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-left-pane {
+      padding: 16px;
+      border-right: 1px solid var(--fm-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-right-pane {
+      padding: 16px;
+      background: #FAFBFD;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .modal-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fm-text-muted);
+    }
+
+    .reqoff-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .reqoff-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: #FFEDD5;
+      color: #C2410C;
+      border: 1px solid #FDBA74;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reqoff-chip:hover {
+      background: #FED7AA;
+    }
+
+    .modal-warn-box {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--fm-danger-light);
+      border: 1px solid #FECACA;
+      color: var(--fm-danger);
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+    .modal-warn-box.show {
+      display: block;
+    }
+
+    /* Monthly Calendar inside Right Half of Modal */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fm-text);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--fm-text-muted);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-day-btn {
+      aspect-ratio: 1 / 1;
+      min-height: 36px;
+      border-radius: 6px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: var(--fm-text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s;
+      touch-action: manipulation;
+    }
+    .cal-day-btn:hover {
+      border-color: var(--fm-green);
+      background: #F0FDF4;
+    }
+    .cal-day-btn.selected {
+      background: var(--fm-green);
+      color: #FFFFFF;
+      border-color: var(--fm-green-dark);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 160, 65, 0.25);
+    }
+    .cal-day-btn.is-weekend:not(.selected) {
+      color: var(--fm-blue-dark);
+      background: #F8FAFC;
+    }
+    .cal-empty {
+      aspect-ratio: 1 / 1;
+    }
+
+    /* Popover Backdrop & Quick Cell / Date Note Popovers */
     .popover-backdrop {
       position: fixed;
       inset: 0;
@@ -1032,7 +1299,6 @@
       display: block;
     }
 
-    /* Floating Popover for Quick Cell Edit & Flexible Hours */
     .cell-popover {
       position: fixed;
       z-index: 100;
@@ -1041,7 +1307,7 @@
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-md);
       padding: 12px;
-      width: 260px;
+      width: 265px;
       display: none;
     }
     .cell-popover.open {
@@ -1150,7 +1416,6 @@
     /* ========================================
        RESPONSIVE BREAKPOINTS (RWD)
        ======================================== */
-
     @media (max-width: 900px) {
       .mobile-view-switcher {
         display: flex;
@@ -1189,14 +1454,10 @@
     }
 
     @media (max-width: 640px) {
-      .left-actions-row {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-      }
-
       table.schedule-table th.col-date,
       table.schedule-table td.col-date {
-        min-width: 90px;
+        min-width: 96px;
+        max-width: 120px;
         padding-left: 7px;
         padding-right: 5px;
         font-size: 12px;
@@ -1218,11 +1479,17 @@
       }
 
       .input-ctrl,
-      .staff-name-input,
-      .staff-type-select,
       .inline-input,
       .hour-select {
         font-size: 14px;
+      }
+
+      .staff-modal-body {
+        grid-template-columns: 1fr;
+      }
+      .modal-left-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--fm-border);
       }
 
       .cell-popover.open {
@@ -1252,13 +1519,12 @@
     </button>
   </nav>
 
-  <!-- Main Workspace: Left (Controls & Rules) + Resizer/Collapse + Right (Pure Preview Schedule) -->
+  <!-- Main Workspace -->
   <main class="workspace">
     <!-- LEFT PANEL -->
     <aside class="left-panel" id="leftPanel">
       <div class="fm-brand-stripe"></div>
 
-      <!-- Compact Left Header (No banner over right schedule!) -->
       <div class="left-header">
         <div class="brand-area">
           <div class="brand-left">
@@ -1273,9 +1539,8 @@
         </div>
 
         <div class="left-actions-row">
-          <button class="btn btn-primary" onclick="autoSchedule()">⚡ 一鍵排班</button>
           <button class="btn btn-blue" onclick="exportCSV()">📥 匯出 CSV</button>
-          <button class="btn btn-outline" onclick="resetDemoData()">↺ 重置</button>
+          <button class="btn btn-outline" onclick="resetDemoData()">↺ 重置範例</button>
         </div>
 
         <div class="left-kpi-row">
@@ -1284,15 +1549,16 @@
         </div>
 
         <div class="compact-legend">
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-green-light); border:1px solid #BCE8CC;"></span> 07-15</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-blue-light); border:1px solid #B6E0FA;"></span> 15-23</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-night-light); border:1px solid #C7D2FE;"></span> 23-07</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#F0FDF4; border:1px solid #6EE7B7;"></span> 07-15</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-blue-light); border:1px solid #7DD3FC;"></span> 15-23</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-night-light); border:1px solid #A5B4FC;"></span> 23-07</span>
           <span class="legend-item"><span class="legend-swatch" style="background:#FFFF00; border:1px solid #D9D900;"></span> 休</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-danger-light); border:1px dashed #FCA5A5;"></span> 請假</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-reqoff-bg); border:1px solid var(--fm-reqoff-border);"></span> 指休</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--fm-support-light); border:1px solid #FDBA74;"></span> 支援代班</span>
         </div>
       </div>
 
-      <!-- 4 Top-Level Tabs: 當日出勤 | 人員管理 | 規則管理 | 規則檢查 -->
+      <!-- 4 Top-Level Tabs -->
       <div class="left-tabs">
         <button class="left-tab active" data-tab="attendance" onclick="switchTab('attendance')">
           當日出勤
@@ -1311,13 +1577,11 @@
       <div class="left-content">
         <!-- TAB 1: Attendance & Frameless Month/Clear Controls -->
         <section class="tab-pane active" id="tab-attendance">
-          <!-- Month Picker + One-Click Clear ONLY (No card box, no title, no hint) -->
           <div class="month-quick-bar">
             <input type="month" id="monthPicker" class="input-ctrl" style="flex:1;" onchange="changeMonth(this.value)" />
             <button class="btn btn-outline" onclick="clearMonthSchedule()">一鍵清空</button>
           </div>
 
-          <!-- Real-time Attendance Adjustment (Renamed to 當日出勤) -->
           <div class="card">
             <div class="card-header">
               <span class="card-title"><span class="dot blue"></span> 當日出勤</span>
@@ -1331,7 +1595,7 @@
         <section class="tab-pane" id="tab-staff">
           <div class="card">
             <div class="card-header">
-              <span class="card-title"><span class="dot"></span> 人員管理（姓名、類型、應休）</span>
+              <span class="card-title"><span class="dot"></span> 人員管理（點擊姓名開啟設定）</span>
               <span class="staff-summary-pills" id="staffTypeSummary"></span>
             </div>
             <div id="staffListContainer"></div>
@@ -1347,10 +1611,10 @@
                 </select>
               </div>
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                <label style="font-size:12px; color:var(--fm-text-muted);">
-                  應休 <input type="number" id="newStaffOff" class="inline-input num" value="8" min="0" max="31" /> 天
+                <label id="newStaffOffWrap" style="font-size:12px; color:var(--fm-text-muted);">
+                  當月總休息 <input type="number" id="newStaffOff" class="inline-input num" value="8" min="0" max="31" /> 天
                 </label>
-                <button class="btn btn-primary btn-sm" style="flex:1;" onclick="addStaff()">+ 新增人員至班表</button>
+                <button class="btn btn-primary btn-sm" style="flex:1;" onclick="addStaff()">+ 新增人員</button>
               </div>
             </div>
           </div>
@@ -1378,9 +1642,9 @@
               <span class="card-title"><span class="dot blue"></span> 2. 休假提醒與排班防呆規則</span>
             </div>
             <div class="rule-sentence-box blue-accent">
-              • 正職店員每月預設應休
+              • 正職店員當月總休息天數預設
               <input type="number" min="0" max="31" class="inline-input num" id="ruleDefaultOff" onchange="updateDefaultOff(this.value)" />
-              天，系統會把每個人的應休天數直接顯示在<strong>班表該員最下方</strong>提醒店長。<br />
+              天，系統會將提醒直接顯示在<strong>班表每位正職最下方</strong>。<br />
               • <label style="cursor:pointer;">
                   <input type="checkbox" id="ruleCheckConsecutive" onchange="toggleRuleBool('enableMaxConsecutive', this.checked)" />
                   避免讓店員連續上班超過
@@ -1402,12 +1666,23 @@
               新增白話規則：讓
               <select id="specStaffSelect" class="inline-input"></select>
               只上以下時段：<br />
-              <div class="shift-checkbox-group">
+              <div class="shift-checkbox-group" id="specShiftCheckboxGroup">
                 <label class="shift-chip-check"><input type="checkbox" value="07-15" class="spec-shift-chk" /> 07-15</label>
                 <label class="shift-chip-check"><input type="checkbox" value="15-23" class="spec-shift-chk" /> 15-23</label>
                 <label class="shift-chip-check"><input type="checkbox" value="23-07" class="spec-shift-chk" /> 23-07</label>
               </div>
-              <button class="btn btn-primary btn-sm" onclick="addSpecificShiftRule()" style="margin-top:4px;">+ 加入時段限制</button>
+              <div id="specExtraCustomChips" class="shift-checkbox-group" style="margin-top:0;"></div>
+              <div class="rule-custom-shift-row">
+                <label style="display:inline-flex; align-items:center; gap:4px; font-weight:700; cursor:pointer;">
+                  <input type="checkbox" id="specCustomChk" />
+                  自訂時段：
+                </label>
+                <select id="ruleCustomStart" class="inline-input" style="margin:0;" onchange="onRuleCustomStartChange()"></select>
+                <span>-</span>
+                <select id="ruleCustomEnd" class="inline-input" style="margin:0;"></select>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px; font-size:11px;" onclick="addExtraRuleCustomChip()" title="暫存多組自訂時段">+ 多加一組</button>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="addSpecificShiftRule()">+ 加入時段限制</button>
             </div>
           </div>
 
@@ -1450,7 +1725,7 @@
       <div class="resizer-grip">⋮</div>
     </div>
 
-    <!-- RIGHT PANEL: Pure Schedule Preview (ZERO banner above table!) -->
+    <!-- RIGHT PANEL: Pure Schedule Preview -->
     <section class="right-panel" id="rightPanel">
       <div class="schedule-table-wrap">
         <table class="schedule-table" id="scheduleTable">
@@ -1460,17 +1735,48 @@
     </section>
   </main>
 
-  <!-- Mobile Backdrop for Popover -->
-  <div class="popover-backdrop" id="popoverBackdrop" onclick="closePopover()"></div>
+  <!-- CENTERED STAFF DETAIL MODAL -->
+  <div class="staff-modal-backdrop" id="staffModalBackdrop" onclick="onStaffModalBackdropClick(event)">
+    <div class="staff-modal" id="staffModal" onclick="event.stopPropagation()">
+      <div class="staff-modal-header">
+        <h2>
+          👤 人員設定與指休管理
+          <span class="type-badge" id="modalHeaderTypeBadge">正職</span>
+        </h2>
+        <button class="modal-close-btn" onclick="closeStaffModal()" title="關閉視窗">✕</button>
+      </div>
+      <div class="staff-modal-body">
+        <div class="modal-left-pane" id="modalLeftPane"></div>
+        <div class="modal-right-pane" id="modalRightPane"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop for Cell & Date Note Popovers -->
+  <div class="popover-backdrop" id="popoverBackdrop" onclick="closeAllPopovers()"></div>
+
+  <!-- Date Event Note Popover -->
+  <div class="cell-popover" id="dateNotePopover">
+    <div class="popover-title">
+      <span id="dateNoteLabel">📌 當日大事備註</span>
+      <button onclick="closeAllPopovers()" style="border:none;background:none;cursor:pointer;font-size:16px;padding:2px 6px;">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <input type="text" id="dateNoteInput" class="input-ctrl" placeholder="例：盤點日、促銷換檔、大進貨..." onkeydown="if(event.key==='Enter') saveDateNote()" />
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="saveDateNote()">儲存備註</button>
+        <button class="btn btn-danger-outline btn-sm" onclick="clearDateNote()">清除</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Quick Edit & Flexible Hour Adjustment Popover -->
   <div class="cell-popover" id="cellPopover">
     <div class="popover-title">
       <span id="popoverLabel">編輯排班</span>
-      <button onclick="closePopover()" style="border:none;background:none;cursor:pointer;font-size:16px;padding:2px 6px;">✕</button>
+      <button onclick="closeAllPopovers()" style="border:none;background:none;cursor:pointer;font-size:16px;padding:2px 6px;">✕</button>
     </div>
 
-    <!-- Standard Quick Select -->
     <div class="popover-quick-grid">
       <button class="popover-opt" onclick="applyCellEdit('07-15', '正常')">
         <span>07-15</span><span style="color:var(--fm-green-dark); font-size:10px;">預設</span>
@@ -1486,7 +1792,17 @@
       </button>
     </div>
 
-    <!-- Flexible Start / End Hour Adjustment -->
+    <button class="popover-opt" onclick="applyCellReqOff()" style="background:var(--fm-reqoff-bg); color:#fff; border-color:var(--fm-reqoff-border); margin-bottom:8px;">
+      <span>🟠 指休</span><span style="font-size:10px;">指定休假</span>
+    </button>
+
+    <div class="popover-custom-box" id="popoverSupportBox" style="display:none; background:#FFF7ED; border-color:#FDBA74;">
+      <div class="popover-custom-title" style="color:var(--fm-support);">
+        <span>🤝 固定 23-07 休假支援指派</span>
+      </div>
+      <select id="popoverSupportSelect" class="input-ctrl" style="width:100%; font-size:12px;" onchange="applySupportOverride(this.value)"></select>
+    </div>
+
     <div class="popover-custom-box">
       <div class="popover-custom-title">
         <span>⏱️ 彈性調整起訖小時</span>
@@ -1507,7 +1823,6 @@
       </button>
     </div>
 
-    <!-- Real-time Attendance Status -->
     <button class="popover-opt" onclick="applyCellStatus('遲到')" style="color:var(--fm-warning); margin-bottom:5px;">
       <span>⏰ 標記為「遲到」</span><span style="font-size:10px;">保留時段</span>
     </button>
@@ -1520,11 +1835,14 @@
     const SHIFTS = ['07-15', '15-23', '23-07'];
     const STAFF_TYPES = ['正職', '兼職', '支援'];
     const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-    const STORAGE_KEY = 'fm_store_schedule_dashboard_v3';
+    const STORAGE_KEY = 'fm_store_schedule_dashboard_v4';
     const LAYOUT_KEY = 'fm_store_layout_v1';
 
     let state = null;
     let activePopoverTarget = null;
+    let activeDateNoteStr = null;
+    let activeModalEmpId = null;
+    let extraCustomShiftsDraft = [];
     let latestValidation = { alerts: [], cellViolations: {}, dateStatus: {} };
 
     function getDefaultState() {
@@ -1532,15 +1850,15 @@
         currentMonth: '2026-12',
         todayStr: '2026-12-18',
         employees: [
-          { id: 'e1', name: '張志明', type: '正職', requiredOff: 8 },
-          { id: 'e2', name: '陳小美', type: '兼職', requiredOff: 9 },
-          { id: 'e3', name: '王小明', type: '正職', requiredOff: 8 },
-          { id: 'e4', name: '吳佳穎', type: '正職', requiredOff: 8 },
-          { id: 'e5', name: '李雅婷', type: '兼職', requiredOff: 10 },
-          { id: 'e6', name: '黃俊傑', type: '兼職', requiredOff: 8 },
-          { id: 'e7', name: '周家豪', type: '正職', requiredOff: 8 },
-          { id: 'e8', name: '林大夜', type: '正職', requiredOff: 8 },
-          { id: 'e9', name: '劉支援', type: '支援', requiredOff: 0 }
+          { id: 'e1', name: '張志明', type: '正職', requiredOff: 8, requestedOff: { '2026-12': ['2026-12-06', '2026-12-20'] } },
+          { id: 'e2', name: '王小明', type: '正職', requiredOff: 8, requestedOff: {} },
+          { id: 'e3', name: '吳佳穎', type: '正職', requiredOff: 8, requestedOff: {} },
+          { id: 'e4', name: '林大夜', type: '正職', requiredOff: 8, requestedOff: { '2026-12': ['2026-12-07', '2026-12-21'] } },
+          { id: 'e5', name: '陳小美', type: '兼職', requiredOff: 0, requestedOff: { '2026-12': ['2026-12-10'] } },
+          { id: 'e6', name: '李雅婷', type: '兼職', requiredOff: 0, requestedOff: {} },
+          { id: 'e7', name: '黃俊傑', type: '兼職', requiredOff: 0, requestedOff: {} },
+          { id: 'e8', name: '周家豪', type: '兼職', requiredOff: 0, requestedOff: {} },
+          { id: 'e9', name: '劉支援', type: '支援', requiredOff: 0, requestedOff: {} }
         ],
         rules: {
           headcount: {
@@ -1553,14 +1871,16 @@
           maxConsecutiveDays: 6,
           avoidNightToMorning: true,
           specificShifts: {
-            'e2': ['07-15'],
-            'e5': ['15-23'],
-            'e8': ['23-07']
+            'e4': ['23-07'],
+            'e5': ['07-15'],
+            'e6': ['15-23']
           },
           incompatiblePairs: [
-            ['e3', 'e7'],
-            ['e2', 'e4']
+            ['e2', 'e8']
           ]
+        },
+        dateNotes: {
+          '2026-12-25': '聖誕促銷活動'
         },
         schedule: {}
       };
@@ -1575,7 +1895,7 @@
     }
 
     function getShiftCategory(shiftStr) {
-      if (!shiftStr || shiftStr === '休') return '休';
+      if (!shiftStr || shiftStr === '休' || shiftStr === '指休') return shiftStr || '休';
       if (SHIFTS.includes(shiftStr)) return shiftStr;
       const parts = shiftStr.split('-');
       const startH = parseInt(parts[0], 10);
@@ -1586,7 +1906,7 @@
     }
 
     function calcShiftHours(shiftStr) {
-      if (!shiftStr || shiftStr === '休') return 0;
+      if (!shiftStr || shiftStr === '休' || shiftStr === '指休') return 0;
       const parts = shiftStr.split('-');
       if (parts.length !== 2) return 8;
       const s = parseInt(parts[0], 10);
@@ -1597,21 +1917,65 @@
       return 0;
     }
 
+    function isFixedNightStaff(empId) {
+      const allowed = state.rules.specificShifts[empId];
+      return Array.isArray(allowed) && allowed.length === 1 && allowed[0] === '23-07';
+    }
+
+    function isShiftAllowedByRule(allowedList, actualShift) {
+      if (!allowedList || allowedList.length === 0) return true;
+      if (allowedList.includes(actualShift)) return true;
+      const cat = getShiftCategory(actualShift);
+      if (allowedList.includes(cat)) return true;
+      return false;
+    }
+
+    function getAssignedShiftForSlot(emp, baseSlotShift) {
+      const allowed = state.rules.specificShifts[emp.id];
+      if (!allowed || allowed.length === 0) return baseSlotShift;
+      if (allowed.includes(baseSlotShift)) return baseSlotShift;
+      const customMatch = allowed.find(s => getShiftCategory(s) === baseSlotShift);
+      return customMatch || null;
+    }
+
+    function getEmpReqOffList(emp, monthStr) {
+      if (!emp.requestedOff) emp.requestedOff = {};
+      if (!Array.isArray(emp.requestedOff[monthStr])) emp.requestedOff[monthStr] = [];
+      return emp.requestedOff[monthStr];
+    }
+
+    function getScheduleColumns() {
+      return state.employees.filter(e => e.type !== '支援');
+    }
+
+    function getSupportStaff() {
+      return state.employees.filter(e => e.type === '支援');
+    }
+
+    function hasMonthScheduleData(monthStr) {
+      const days = getDaysInMonth(monthStr);
+      return days.some(d => state.schedule[d.dateStr] && Object.keys(state.schedule[d.dateStr]).length > 0);
+    }
+
     function initHourSelectors() {
-      const startSel = document.getElementById('customStartHour');
-      const endSel = document.getElementById('customEndHour');
-      let startOpts = '';
-      for (let h = 0; h <= 23; h++) {
-        const hh = String(h).padStart(2, '0');
-        startOpts += `<option value="${hh}">${hh}</option>`;
-      }
-      let endOpts = '';
-      for (let h = 0; h <= 24; h++) {
-        const hh = String(h).padStart(2, '0');
-        endOpts += `<option value="${hh}">${hh}</option>`;
-      }
-      startSel.innerHTML = startOpts;
-      endSel.innerHTML = endOpts;
+      const buildOpts = (max) => {
+        let html = '';
+        for (let h = 0; h <= max; h++) {
+          const hh = String(h).padStart(2, '0');
+          html += `<option value="${hh}">${hh}</option>`;
+        }
+        return html;
+      };
+      const startOpts = buildOpts(23);
+      const endOpts = buildOpts(24);
+
+      document.getElementById('customStartHour').innerHTML = startOpts;
+      document.getElementById('customEndHour').innerHTML = endOpts;
+
+      document.getElementById('ruleCustomStart').innerHTML = startOpts;
+      document.getElementById('ruleCustomEnd').innerHTML = endOpts;
+      document.getElementById('ruleCustomStart').value = '09';
+      document.getElementById('ruleCustomEnd').value = '17';
     }
 
     /* ========================
@@ -1621,7 +1985,6 @@
       const resizer = document.getElementById('panelResizer');
       const leftPanel = document.getElementById('leftPanel');
 
-      // Restore saved layout width / collapse state
       try {
         const layout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}');
         if (layout.leftWidth && window.innerWidth > 900) {
@@ -1635,7 +1998,7 @@
 
       let isDragging = false;
 
-      const startDrag = (clientX) => {
+      const startDrag = () => {
         if (document.body.classList.contains('preview-collapsed')) return;
         isDragging = true;
         document.body.classList.add('is-resizing');
@@ -1658,23 +2021,18 @@
       resizer.addEventListener('mousedown', (e) => {
         if (e.target.closest('.collapse-preview-btn')) return;
         e.preventDefault();
-        startDrag(e.clientX);
+        startDrag();
       });
-
       document.addEventListener('mousemove', (e) => onMove(e.clientX));
       document.addEventListener('mouseup', stopDrag);
 
       resizer.addEventListener('touchstart', (e) => {
         if (e.target.closest('.collapse-preview-btn')) return;
-        if (e.touches.length === 1) startDrag(e.touches[0].clientX);
+        if (e.touches.length === 1) startDrag();
       }, { passive: true });
-
       document.addEventListener('touchmove', (e) => {
-        if (isDragging && e.touches.length === 1) {
-          onMove(e.touches[0].clientX);
-        }
+        if (isDragging && e.touches.length === 1) onMove(e.touches[0].clientX);
       }, { passive: true });
-
       document.addEventListener('touchend', stopDrag);
     }
 
@@ -1711,15 +2069,18 @@
 
       const saved =
         localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem('fm_store_schedule_dashboard_v3') ||
         localStorage.getItem('fm_store_schedule_dashboard_v2') ||
         localStorage.getItem('fm_store_schedule_dashboard_v1');
 
       if (saved) {
         try {
           state = JSON.parse(saved);
+          if (!state.dateNotes) state.dateNotes = {};
           if (Array.isArray(state.employees)) {
             state.employees.forEach(emp => {
               if (!STAFF_TYPES.includes(emp.type)) emp.type = '正職';
+              if (!emp.requestedOff) emp.requestedOff = {};
             });
           }
           if (state.rules && state.rules.headcount && state.rules.headcount['07:00-15:00'] !== undefined) {
@@ -1738,15 +2099,20 @@
             Object.values(state.schedule).forEach(dayObj => {
               Object.values(dayObj).forEach(cell => {
                 cell.shift = normalizeShiftText(cell.shift);
+                if (cell.supportEmpId === undefined) cell.supportEmpId = null;
               });
             });
           }
+          if (!hasMonthScheduleData(state.currentMonth)) {
+            generateScheduleForMonth(state.currentMonth);
+          }
         } catch (e) {
           state = getDefaultState();
+          generateScheduleForMonth(state.currentMonth);
         }
       } else {
         state = getDefaultState();
-        generateScheduleForMonth(state.currentMonth, true);
+        generateScheduleForMonth(state.currentMonth);
       }
 
       document.getElementById('monthPicker').value = state.currentMonth;
@@ -1754,16 +2120,20 @@
       renderAll();
 
       document.addEventListener('click', (e) => {
-        const pop = document.getElementById('cellPopover');
-        if (pop.classList.contains('open') && !pop.contains(e.target) && !e.target.closest('.shift-cell')) {
-          closePopover();
+        const cellPop = document.getElementById('cellPopover');
+        const datePop = document.getElementById('dateNotePopover');
+        const clickedCell = e.target.closest('.shift-cell');
+        const clickedDate = e.target.closest('td.col-date');
+
+        if (cellPop.classList.contains('open') && !cellPop.contains(e.target) && !clickedCell) {
+          closeAllPopovers();
+        } else if (datePop.classList.contains('open') && !datePop.contains(e.target) && !clickedDate) {
+          closeAllPopovers();
         }
       });
 
       window.addEventListener('resize', () => {
-        if (document.getElementById('cellPopover').classList.contains('open')) {
-          closePopover();
-        }
+        closeAllPopovers();
       });
     }
 
@@ -1774,10 +2144,11 @@
     function resetDemoData() {
       if (!confirm('確定要重置為預設示範班表、人員與規則嗎？')) return;
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('fm_store_schedule_dashboard_v3');
       localStorage.removeItem('fm_store_schedule_dashboard_v2');
       localStorage.removeItem('fm_store_schedule_dashboard_v1');
       state = getDefaultState();
-      generateScheduleForMonth(state.currentMonth, true);
+      generateScheduleForMonth(state.currentMonth);
       document.getElementById('monthPicker').value = state.currentMonth;
       document.getElementById('attDatePicker').value = state.todayStr;
       saveState();
@@ -1787,6 +2158,7 @@
     function getDaysInMonth(monthStr) {
       const [y, m] = monthStr.split('-').map(Number);
       const count = new Date(y, m, 0).getDate();
+      const firstWeekday = new Date(y, m - 1, 1).getDay();
       const days = [];
       for (let d = 1; d <= count; d++) {
         const dateObj = new Date(y, m - 1, d);
@@ -1795,21 +2167,31 @@
         const dateStr = `${y}-${mm}-${dd}`;
         const wdIdx = dateObj.getDay();
         const label = `${m}/${dd} (${WEEKDAYS[wdIdx]})`;
-        days.push({ dateStr, label, dayNum: d, isWeekend: wdIdx === 0 || wdIdx === 6 });
+        const weekIndex = Math.floor((d - 1 + firstWeekday) / 7);
+        const isWeekStart = (d === 1 || wdIdx === 0);
+        days.push({
+          dateStr,
+          label,
+          dayNum: d,
+          isWeekend: wdIdx === 0 || wdIdx === 6,
+          weekday: wdIdx,
+          weekIndex,
+          isWeekStart
+        });
       }
       return days;
     }
 
     function getCell(dateStr, empId) {
       if (!state.schedule[dateStr] || !state.schedule[dateStr][empId]) {
-        return { shift: '休', status: '正常' };
+        return { shift: '休', status: '正常', supportEmpId: null };
       }
       return state.schedule[dateStr][empId];
     }
 
-    function setCell(dateStr, empId, shift, status = '正常') {
+    function setCell(dateStr, empId, shift, status = '正常', supportEmpId = null) {
       if (!state.schedule[dateStr]) state.schedule[dateStr] = {};
-      state.schedule[dateStr][empId] = { shift, status };
+      state.schedule[dateStr][empId] = { shift, status, supportEmpId };
     }
 
     /* ========================
@@ -1832,114 +2214,269 @@
     }
 
     /* ========================
-       SMART AUTO-SCHEDULER
+       REAL-TIME AUTO SCHEDULER
+       (Triggered automatically on Staff/Rule/RequestedOff changes)
        ======================== */
-    function autoSchedule() {
-      generateScheduleForMonth(state.currentMonth, false);
+    function syncAndReschedule() {
+      generateScheduleForMonth(state.currentMonth);
       saveState();
       renderAll();
-      if (isMobileViewport()) {
-        setMobileView('schedule');
-      } else if (document.body.classList.contains('preview-collapsed')) {
-        setPreviewCollapsed(false, true);
-      }
     }
 
-    function generateScheduleForMonth(monthStr, silent = false) {
+    function generateScheduleForMonth(monthStr) {
       const days = getDaysInMonth(monthStr);
-      const emps = state.employees;
-      if (emps.length === 0) return;
-
-      days.forEach(d => {
-        state.schedule[d.dateStr] = {};
-        emps.forEach(e => {
-          state.schedule[d.dateStr][e.id] = { shift: '休', status: '正常' };
-        });
-      });
+      const totalDays = days.length;
+      const cols = getScheduleColumns();
+      const fullTimeEmps = cols.filter(e => e.type === '正職');
+      const partTimeEmps = cols.filter(e => e.type === '兼職');
+      const supportEmps = getSupportStaff();
 
       const workCounts = {};
-      const consecCounts = {};
-      const prevShift = {};
-      emps.forEach(e => {
-        workCounts[e.id] = 0;
-        consecCounts[e.id] = 0;
-        prevShift[e.id] = '休';
+      const supportCounts = {};
+      cols.forEach(e => { workCounts[e.id] = 0; });
+      supportEmps.forEach(s => { supportCounts[s.id] = 0; });
+
+      // Step 1: 指休優先 (正職/兼職)
+      days.forEach(d => {
+        state.schedule[d.dateStr] = {};
+        cols.forEach(e => {
+          const reqList = getEmpReqOffList(e, monthStr);
+          const isReqOff = reqList.includes(d.dateStr);
+          state.schedule[d.dateStr][e.id] = {
+            shift: isReqOff ? '指休' : '休',
+            status: '正常',
+            supportEmpId: null
+          };
+        });
       });
 
-      const shiftOrder = ['23-07', '07-15', '15-23'];
+      const getShiftTeamOnDay = (dateStr, shiftCat) => {
+        const teamIds = [];
+        cols.forEach(e => {
+          const c = getCell(dateStr, e.id);
+          if (c.shift !== '休' && c.shift !== '指休' && getShiftCategory(c.shift) === shiftCat) {
+            teamIds.push(e.id);
+          } else if ((c.shift === '休' || c.shift === '指休') && c.supportEmpId && shiftCat === '23-07') {
+            teamIds.push(c.supportEmpId);
+          }
+        });
+        return teamIds;
+      };
 
-      days.forEach((d) => {
-        const assignedToday = new Set();
-        const shiftTeams = { '07-15': [], '15-23': [], '23-07': [] };
+      const getPrevShiftCat = (dayIdx, empId) => {
+        if (dayIdx <= 0) return '休';
+        const c = getCell(days[dayIdx - 1].dateStr, empId);
+        return getShiftCategory(c.shift);
+      };
 
-        shiftOrder.forEach(shift => {
-          const needed = Number(state.rules.headcount[shift]) || 0;
+      const getConsecutiveStreakBefore = (dayIdx, empId) => {
+        let streak = 0;
+        for (let i = dayIdx - 1; i >= 0; i--) {
+          const c = getCell(days[i].dateStr, empId);
+          if (c.shift !== '休' && c.shift !== '指休') streak++;
+          else break;
+        }
+        return streak;
+      };
 
-          for (let slot = 0; slot < needed; slot++) {
-            let candidates = emps.filter(emp => {
-              if (assignedToday.has(emp.id)) return false;
+      const getConsecutiveStreakIfAssigned = (dayIdx, empId) => {
+        let before = 0;
+        for (let i = dayIdx - 1; i >= 0; i--) {
+          const c = getCell(days[i].dateStr, empId);
+          if (c.shift !== '休' && c.shift !== '指休') before++;
+          else break;
+        }
+        let after = 0;
+        for (let i = dayIdx + 1; i < days.length; i++) {
+          const c = getCell(days[i].dateStr, empId);
+          if (c.shift !== '休' && c.shift !== '指休') after++;
+          else break;
+        }
+        return before + 1 + after;
+      };
 
-              const allowed = state.rules.specificShifts[emp.id];
-              if (allowed && allowed.length > 0 && !allowed.includes(shift)) return false;
+      const canAssignEmployee = (dayIdx, emp, baseSlotShift, ignoreStreak = false) => {
+        const d = days[dayIdx];
+        const cur = getCell(d.dateStr, emp.id);
+        if (cur.shift !== '休') return null;
 
-              const team = shiftTeams[shift];
-              if (team.some(teammateId => isIncompatible(emp.id, teammateId))) return false;
+        const actualShift = getAssignedShiftForSlot(emp, baseSlotShift);
+        if (!actualShift) return null;
 
-              if (state.rules.avoidNightToMorning && prevShift[emp.id] === '23-07' && shift === '07-15') {
-                return false;
-              }
+        const teamIds = getShiftTeamOnDay(d.dateStr, baseSlotShift);
+        if (teamIds.some(tid => isIncompatible(emp.id, tid))) return null;
 
-              if (state.rules.enableMaxConsecutive && consecCounts[emp.id] >= state.rules.maxConsecutiveDays) {
-                return false;
-              }
+        if (state.rules.avoidNightToMorning) {
+          if (getPrevShiftCat(dayIdx, emp.id) === '23-07' && baseSlotShift === '07-15') return null;
+          if (dayIdx + 1 < days.length) {
+            const nextC = getCell(days[dayIdx + 1].dateStr, emp.id);
+            if (baseSlotShift === '23-07' && getShiftCategory(nextC.shift) === '07-15') return null;
+          }
+        }
 
-              return true;
-            });
+        if (!ignoreStreak && state.rules.enableMaxConsecutive) {
+          if (getConsecutiveStreakIfAssigned(dayIdx, emp.id) > state.rules.maxConsecutiveDays) return null;
+        }
+        return actualShift;
+      };
 
-            const coreCandidates = candidates.filter(emp => emp.type !== '支援');
-            if (coreCandidates.length > 0) {
-              candidates = coreCandidates;
-            }
+      // Step 2: Fixed 23-07 正職 staff
+      const fixedNightFullTime = fullTimeEmps.filter(e => isFixedNightStaff(e.id));
+      const fixedNightAll = cols.filter(e => isFixedNightStaff(e.id));
 
-            const underCap = candidates.filter(emp => workCounts[emp.id] < (days.length - emp.requiredOff));
-            if (underCap.length > 0) {
-              candidates = underCap;
-            }
+      fixedNightFullTime.forEach(emp => {
+        const targetWork = Math.max(0, totalDays - (Number(emp.requiredOff) || 0));
+        const reqNight = Number(state.rules.headcount['23-07']) || 0;
+        if (reqNight <= 0 || targetWork <= 0) return;
 
-            if (candidates.length === 0) continue;
-
-            candidates.sort((a, b) => {
-              const aAllowedLen = (state.rules.specificShifts[a.id] && state.rules.specificShifts[a.id].length) || 3;
-              const bAllowedLen = (state.rules.specificShifts[b.id] && state.rules.specificShifts[b.id].length) || 3;
-              if (aAllowedLen !== bAllowedLen) return aAllowedLen - bAllowedLen;
-
-              const aMax = Math.max(1, days.length - a.requiredOff);
-              const bMax = Math.max(1, days.length - b.requiredOff);
-              const aRatio = workCounts[a.id] / aMax;
-              const bRatio = workCounts[b.id] / bMax;
-              if (Math.abs(aRatio - bRatio) > 0.05) return aRatio - bRatio;
-
-              return consecCounts[a.id] - consecCounts[b.id];
-            });
-
-            const chosen = candidates[0];
-            setCell(d.dateStr, chosen.id, shift, '正常');
-            assignedToday.add(chosen.id);
-            shiftTeams[shift].push(chosen.id);
-            workCounts[chosen.id]++;
+        days.forEach((d, dayIdx) => {
+          if (workCounts[emp.id] >= targetWork) return;
+          if (getShiftTeamOnDay(d.dateStr, '23-07').length >= reqNight) return;
+          const idealByNow = Math.round(((dayIdx + 1) / totalDays) * targetWork);
+          const assignedShift = canAssignEmployee(dayIdx, emp, '23-07', false);
+          if (workCounts[emp.id] < idealByNow && assignedShift) {
+            setCell(d.dateStr, emp.id, assignedShift, '正常', null);
+            workCounts[emp.id]++;
           }
         });
 
-        emps.forEach(emp => {
-          const cell = getCell(d.dateStr, emp.id);
-          if (cell.shift !== '休') {
-            consecCounts[emp.id]++;
-          } else {
-            consecCounts[emp.id] = 0;
+        days.forEach((d, dayIdx) => {
+          if (workCounts[emp.id] >= targetWork) return;
+          if (getShiftTeamOnDay(d.dateStr, '23-07').length >= reqNight) return;
+          const assignedShift = canAssignEmployee(dayIdx, emp, '23-07', false);
+          if (assignedShift) {
+            setCell(d.dateStr, emp.id, assignedShift, '正常', null);
+            workCounts[emp.id]++;
           }
-          prevShift[emp.id] = cell.shift;
+        });
+
+        days.forEach((d, dayIdx) => {
+          if (workCounts[emp.id] >= targetWork) return;
+          if (getShiftTeamOnDay(d.dateStr, '23-07').length >= reqNight) return;
+          const assignedShift = canAssignEmployee(dayIdx, emp, '23-07', true);
+          if (assignedShift) {
+            setCell(d.dateStr, emp.id, assignedShift, '正常', null);
+            workCounts[emp.id]++;
+          }
         });
       });
+
+      // Step 3: 支援 covers fixed 23-07 resting days
+      if (supportEmps.length > 0) {
+        const reqNight = Number(state.rules.headcount['23-07']) || 0;
+        days.forEach((d) => {
+          let currentTeam = getShiftTeamOnDay(d.dateStr, '23-07');
+          if (currentTeam.length >= reqNight) return;
+
+          for (const nightEmp of fixedNightAll) {
+            if (currentTeam.length >= reqNight) break;
+            const c = getCell(d.dateStr, nightEmp.id);
+            if ((c.shift === '休' || c.shift === '指休') && !c.supportEmpId) {
+              const availSup = supportEmps.filter(sup => {
+                if (currentTeam.includes(sup.id)) return false;
+                if (currentTeam.some(tid => isIncompatible(sup.id, tid))) return false;
+                return true;
+              });
+              if (availSup.length > 0) {
+                availSup.sort((a, b) => supportCounts[a.id] - supportCounts[b.id]);
+                const chosenSup = availSup[0];
+                setCell(d.dateStr, nightEmp.id, c.shift, '正常', chosenSup.id);
+                supportCounts[chosenSup.id]++;
+                currentTeam = getShiftTeamOnDay(d.dateStr, '23-07');
+              }
+            }
+          }
+        });
+      }
+
+      // Step 4: Remaining 正職 satisfy 當月應上班天數
+      const otherFullTime = fullTimeEmps.filter(e => !isFixedNightStaff(e.id));
+      const fullTimeOrderShifts = ['07-15', '15-23', '23-07'];
+
+      const assignFullTimePass = (ignoreStreak) => {
+        days.forEach((d, dayIdx) => {
+          fullTimeOrderShifts.forEach(shift => {
+            const req = Number(state.rules.headcount[shift]) || 0;
+            let team = getShiftTeamOnDay(d.dateStr, shift);
+
+            while (team.length < req) {
+              const candidates = otherFullTime
+                .map(emp => {
+                  const targetWork = Math.max(0, totalDays - (Number(emp.requiredOff) || 0));
+                  if (workCounts[emp.id] >= targetWork) return null;
+                  const assignedShift = canAssignEmployee(dayIdx, emp, shift, ignoreStreak);
+                  return assignedShift ? { emp, assignedShift } : null;
+                })
+                .filter(Boolean);
+
+              if (candidates.length === 0) break;
+
+              candidates.sort((a, b) => {
+                const aSpec = (state.rules.specificShifts[a.emp.id] && state.rules.specificShifts[a.emp.id].length) || 3;
+                const bSpec = (state.rules.specificShifts[b.emp.id] && state.rules.specificShifts[b.emp.id].length) || 3;
+                if (aSpec !== bSpec) return aSpec - bSpec;
+
+                const aTarget = Math.max(1, totalDays - (Number(a.emp.requiredOff) || 0));
+                const bTarget = Math.max(1, totalDays - (Number(b.emp.requiredOff) || 0));
+                const aRatio = workCounts[a.emp.id] / aTarget;
+                const bRatio = workCounts[b.emp.id] / bTarget;
+                if (Math.abs(aRatio - bRatio) > 0.02) return aRatio - bRatio;
+
+                return getConsecutiveStreakBefore(dayIdx, a.emp.id) - getConsecutiveStreakBefore(dayIdx, b.emp.id);
+              });
+
+              const chosen = candidates[0];
+              setCell(d.dateStr, chosen.emp.id, chosen.assignedShift, '正常', null);
+              workCounts[chosen.emp.id]++;
+              team = getShiftTeamOnDay(d.dateStr, shift);
+            }
+          });
+        });
+      };
+
+      assignFullTimePass(false);
+      if (otherFullTime.some(e => workCounts[e.id] < Math.max(0, totalDays - (Number(e.requiredOff) || 0)))) {
+        assignFullTimePass(true);
+      }
+
+      // Step 5: 兼職 fills remaining open slots
+      const ptOrderShifts = ['23-07', '07-15', '15-23'];
+      const assignPartTimePass = (ignoreStreak) => {
+        days.forEach((d, dayIdx) => {
+          ptOrderShifts.forEach(shift => {
+            const req = Number(state.rules.headcount[shift]) || 0;
+            let team = getShiftTeamOnDay(d.dateStr, shift);
+
+            while (team.length < req) {
+              const candidates = partTimeEmps
+                .map(emp => {
+                  const assignedShift = canAssignEmployee(dayIdx, emp, shift, ignoreStreak);
+                  return assignedShift ? { emp, assignedShift } : null;
+                })
+                .filter(Boolean);
+
+              if (candidates.length === 0) break;
+
+              candidates.sort((a, b) => {
+                const aSpec = (state.rules.specificShifts[a.emp.id] && state.rules.specificShifts[a.emp.id].length) || 3;
+                const bSpec = (state.rules.specificShifts[b.emp.id] && state.rules.specificShifts[b.emp.id].length) || 3;
+                if (aSpec !== bSpec) return aSpec - bSpec;
+
+                if (workCounts[a.emp.id] !== workCounts[b.emp.id]) return workCounts[a.emp.id] - workCounts[b.emp.id];
+                return getConsecutiveStreakBefore(dayIdx, a.emp.id) - getConsecutiveStreakBefore(dayIdx, b.emp.id);
+              });
+
+              const chosen = candidates[0];
+              setCell(d.dateStr, chosen.emp.id, chosen.assignedShift, '正常', null);
+              workCounts[chosen.emp.id]++;
+              team = getShiftTeamOnDay(d.dateStr, shift);
+            }
+          });
+        });
+      };
+
+      assignPartTimePass(false);
+      assignPartTimePass(true);
     }
 
     function isIncompatible(idA, idB) {
@@ -1953,6 +2490,8 @@
        ======================== */
     function validateMonth() {
       const days = getDaysInMonth(state.currentMonth);
+      const totalDays = days.length;
+      const cols = getScheduleColumns();
       const alerts = [];
       const cellViolations = {};
       const dateStatus = {};
@@ -1965,7 +2504,7 @@
 
       const empStats = {};
       state.employees.forEach(e => {
-        empStats[e.id] = { offDays: 0, workDays: 0, totalHours: 0, consec: 0, prevCat: '休' };
+        empStats[e.id] = { offDays: 0, reqOffDays: 0, workDays: 0, totalHours: 0, supportDays: 0, consec: 0, prevCat: '休' };
       });
 
       let totalRequiredSlots = 0;
@@ -1975,14 +2514,16 @@
         const dayMsgs = [];
         const shiftWorkers = { '07-15': [], '15-23': [], '23-07': [] };
 
-        state.employees.forEach(emp => {
+        cols.forEach(emp => {
           const cell = getCell(d.dateStr, emp.id);
           const stat = empStats[emp.id];
-          const baseCat = getShiftCategory(cell.shift);
+          const isResting = (cell.shift === '休' || cell.shift === '指休' || cell.status === '臨時請假');
 
-          if (cell.shift === '休' || cell.status === '臨時請假') {
+          if (isResting) {
             stat.offDays++;
+            if (cell.shift === '指休') stat.reqOffDays++;
             stat.consec = 0;
+
             if (cell.status === '臨時請假') {
               alerts.push({
                 type: 'warn',
@@ -1990,7 +2531,18 @@
                 text: `${d.label}：${emp.name}（${emp.type}）原排定 ${cell.shift}，目前標記為「臨時請假」，請確認代班人力。`
               });
             }
+
+            if (cell.supportEmpId && cell.status !== '臨時請假') {
+              const supEmp = state.employees.find(e => e.id === cell.supportEmpId && e.type === '支援');
+              if (supEmp) {
+                shiftWorkers['23-07'].push(supEmp);
+                empStats[supEmp.id].supportDays++;
+                empStats[supEmp.id].totalHours += 8;
+              }
+            }
+            stat.prevCat = '休';
           } else {
+            const baseCat = getShiftCategory(cell.shift);
             stat.workDays++;
             stat.totalHours += calcShiftHours(cell.shift);
             stat.consec++;
@@ -1999,7 +2551,7 @@
             }
 
             const allowed = state.rules.specificShifts[emp.id];
-            if (allowed && allowed.length > 0 && !allowed.includes(baseCat)) {
+            if (!isShiftAllowedByRule(allowed, cell.shift)) {
               const msg = `${emp.name} 規則限定只上 ${allowed.join('、')}，目前被排了 ${cell.shift}`;
               addCellWarn(d.dateStr, emp.id, msg);
               alerts.push({ type: 'err', dateStr: d.dateStr, text: `${d.label}：${msg}` });
@@ -2016,8 +2568,8 @@
               addCellWarn(d.dateStr, emp.id, msg);
               alerts.push({ type: 'warn', dateStr: d.dateStr, text: `${d.label}：${msg}` });
             }
+            stat.prevCat = baseCat;
           }
-          stat.prevCat = (cell.status === '臨時請假') ? '休' : baseCat;
         });
 
         SHIFTS.forEach(shift => {
@@ -2056,13 +2608,31 @@
         };
       });
 
-      state.employees.forEach(emp => {
-        const off = empStats[emp.id].offDays;
-        if (off < emp.requiredOff) {
+      cols.filter(e => e.type === '正職').forEach(emp => {
+        const st = empStats[emp.id];
+        const reqTotalOff = Number(emp.requiredOff) || 0;
+        const targetWork = Math.max(0, totalDays - reqTotalOff);
+        const reqDates = getEmpReqOffList(emp, state.currentMonth);
+
+        if (reqDates.length > reqTotalOff) {
           alerts.push({
             type: 'err',
             dateStr: null,
-            text: `${emp.name}（${emp.type}）本月應休 ${emp.requiredOff} 天，目前僅排休 ${off} 天（還差 ${emp.requiredOff - off} 天）。`
+            text: `${emp.name}（正職）指休天數（${reqDates.length} 天）超過當月總休息天數（${reqTotalOff} 天）。`
+          });
+        }
+
+        if (st.offDays < reqTotalOff) {
+          alerts.push({
+            type: 'err',
+            dateStr: null,
+            text: `${emp.name}（正職）當月總休息應達 ${reqTotalOff} 天，目前僅休 ${st.offDays} 天（少休 ${reqTotalOff - st.offDays} 天）。`
+          });
+        } else if (st.workDays < targetWork) {
+          alerts.push({
+            type: 'warn',
+            dateStr: null,
+            text: `${emp.name}（正職）應上班 ${targetWork} 天，目前僅排 ${st.workDays} 天（尚缺 ${targetWork - st.workDays} 班）。`
           });
         }
       });
@@ -2082,6 +2652,9 @@
       renderStaffList();
       renderRulesUI();
       renderAlertsTab();
+      if (activeModalEmpId) {
+        renderStaffModal();
+      }
     }
 
     function renderKPIs() {
@@ -2105,15 +2678,16 @@
 
     function renderScheduleTable() {
       const days = getDaysInMonth(state.currentMonth);
-      const emps = state.employees;
+      const totalDays = days.length;
+      const cols = getScheduleColumns();
       const table = document.getElementById('scheduleTable');
 
-      let thead = `<thead><tr><th class="col-date">日期</th>`;
-      emps.forEach(emp => {
+      let thead = `<thead><tr><th class="col-date" title="點擊任一日期可編輯當日大事備註">日期</th>`;
+      cols.forEach(emp => {
         const typeCls = `type-${emp.type || '正職'}`;
         thead += `
           <th>
-            <button class="emp-th-btn" onclick="focusStaffEditor('${emp.id}')" title="點擊於人員管理編輯 ${escapeHtml(emp.name)}">
+            <button class="emp-th-btn" onclick="openStaffModal('${emp.id}')" title="點擊開啟 ${escapeHtml(emp.name)} 人員資料與指休設定">
               <span class="emp-th-name">${escapeHtml(emp.name)}</span>
               <span class="type-badge ${typeCls}">${escapeHtml(emp.type || '正職')}</span>
             </button>
@@ -2124,37 +2698,61 @@
       let tbody = `<tbody>`;
       days.forEach(d => {
         const isToday = d.dateStr === state.todayStr;
-        const rowCls = `${d.isWeekend ? 'is-weekend' : ''} ${isToday ? 'is-today' : ''}`;
-        const todayTag = isToday ? ' <span style="font-size:10px;background:var(--fm-blue);color:#fff;padding:1px 4px;border-radius:3px;margin-left:2px;">今</span>' : '';
+        const weekCls = d.weekIndex % 2 === 0 ? 'week-even' : 'week-odd';
+        const weekStartCls = (d.isWeekStart && d.dayNum > 1) ? 'week-start' : '';
+        const rowCls = `${weekCls} ${weekStartCls} ${d.isWeekend ? 'is-weekend' : ''} ${isToday ? 'is-today' : ''}`;
+        const todayTag = isToday ? '<span style="font-size:10px;background:var(--fm-blue);color:#fff;padding:1px 4px;border-radius:3px;">今</span>' : '';
+        const weekTag = d.isWeekStart ? `<span class="week-badge">第${d.weekIndex + 1}週</span>` : '';
+
+        const dateNote = (state.dateNotes && state.dateNotes[d.dateStr]) ? state.dateNotes[d.dateStr] : '';
+        const noteHtml = dateNote ? `<div class="date-note-tag">📌 ${escapeHtml(dateNote)}</div>` : '';
 
         tbody += `<tr id="row_${d.dateStr}" class="${rowCls}">`;
-        tbody += `<td class="col-date">${d.label}${todayTag}</td>`;
+        tbody += `
+          <td class="col-date" onclick="openDateNotePopover(event, '${d.dateStr}')" title="點擊新增或編輯當日大事備註">
+            <div class="date-line-main">
+              <span>${d.label}</span>${weekTag}${todayTag}
+            </div>
+            ${noteHtml}
+          </td>`;
 
-        emps.forEach(emp => {
+        cols.forEach(emp => {
           const cell = getCell(d.dateStr, emp.id);
           const vioKey = `${d.dateStr}_${emp.id}`;
           const vios = latestValidation.cellViolations[vioKey];
           const vioClass = vios ? 'cell-violation' : '';
           const vioTitle = vios ? `title="⚠️ ${escapeHtml(vios.join('；'))}"` : '';
 
+          const supEmp = cell.supportEmpId ? state.employees.find(e => e.id === cell.supportEmpId && e.type === '支援') : null;
+
           let pillCls = 'shift-off';
           let displayTxt = '休';
-          let customTag = '';
+          let subTag = '';
 
           if (cell.status === '臨時請假') {
             pillCls = 'shift-leave';
             displayTxt = `請假 (${cell.shift})`;
-          } else if (cell.shift !== '休') {
+          } else if (cell.shift === '指休') {
+            pillCls = 'shift-reqoff';
+            displayTxt = '指休';
+            if (supEmp) {
+              subTag = `<span class="shift-custom-badge" style="color:#FFF;">支援:${escapeHtml(supEmp.name)}</span>`;
+            }
+          } else if (cell.shift === '休') {
+            if (supEmp) {
+              pillCls = 'shift-support-cover';
+              displayTxt = supEmp.name;
+              subTag = `<span class="shift-custom-badge">支援 23-07</span>`;
+            } else {
+              pillCls = 'shift-off';
+              displayTxt = '休';
+            }
+          } else {
             const cat = getShiftCategory(cell.shift);
             if (cat === '07-15') pillCls = 'shift-07';
             else if (cat === '15-23') pillCls = 'shift-15';
             else pillCls = 'shift-23';
             displayTxt = cell.shift;
-
-            if (!SHIFTS.includes(cell.shift)) {
-              const hrs = calcShiftHours(cell.shift);
-              customTag = `<span class="shift-custom-badge">彈性 ${hrs}h</span>`;
-            }
           }
 
           const attBadge = cell.status === '遲到' ? `<span class="att-badge">⏰ 遲到</span>` : '';
@@ -2163,7 +2761,7 @@
             <td class="shift-cell ${vioClass}" ${vioTitle} onclick="openPopover(event, '${d.dateStr}', '${emp.id}')">
               <div class="shift-pill ${pillCls}">
                 <span>${escapeHtml(displayTxt)}</span>
-                ${customTag}
+                ${subTag}
                 ${attBadge}
               </div>
             </td>`;
@@ -2180,24 +2778,41 @@
       });
       tbody += `</tbody>`;
 
-      let tfoot = `<tfoot><tr><td class="col-date">📌 應休天數提醒<br><span style="font-weight:400;font-size:10px;">(每人最下方)</span></td>`;
-      emps.forEach(emp => {
-        const stat = latestValidation.empStats[emp.id] || { offDays: 0, workDays: 0, totalHours: 0 };
-        const diff = stat.offDays - emp.requiredOff;
-        const statusHtml = diff >= 0
-          ? `<span class="leave-status-ok">已休 ${stat.offDays} 天 ✓</span>`
-          : `<span class="leave-status-short">已休 ${stat.offDays} 天 (差 ${Math.abs(diff)} 天)</span>`;
-
-        tfoot += `
-          <td>
-            <div class="leave-reminder-box">
-              <span class="leave-target">應休 ${emp.requiredOff} 天</span>
-              ${statusHtml}
-              <span style="font-size:11px; color:var(--fm-text-muted);">${stat.workDays} 班 / ${stat.totalHours}h</span>
-            </div>
-          </td>`;
+      let tfoot = `<tfoot><tr><td class="col-date">📌 當月總休息提醒<br><span style="font-weight:400;font-size:10px;">(每人最下方)</span></td>`;
+      cols.forEach(emp => {
+        const stat = latestValidation.empStats[emp.id] || { offDays: 0, reqOffDays: 0, workDays: 0, totalHours: 0 };
+        if (emp.type === '正職') {
+          const reqOff = Number(emp.requiredOff) || 0;
+          const targetWork = Math.max(0, totalDays - reqOff);
+          const offDiff = stat.offDays - reqOff;
+          let statusHtml = '';
+          if (offDiff < 0) {
+            statusHtml = `<span class="leave-status-short">已休 ${stat.offDays} 天 (少休 ${Math.abs(offDiff)} 天)</span>`;
+          } else if (stat.workDays < targetWork) {
+            statusHtml = `<span class="leave-status-short">已休 ${stat.offDays} 天 (缺上 ${targetWork - stat.workDays} 班)</span>`;
+          } else {
+            statusHtml = `<span class="leave-status-ok">已休 ${stat.offDays} 天 ✓</span>`;
+          }
+          tfoot += `
+            <td>
+              <div class="leave-reminder-box">
+                <span class="leave-target">當月總休息 ${reqOff} 天</span>
+                ${statusHtml}
+                <span style="font-size:11px; color:var(--fm-text-muted);">應上${targetWork} / 實上${stat.workDays}班</span>
+              </div>
+            </td>`;
+        } else {
+          tfoot += `
+            <td>
+              <div class="leave-reminder-box">
+                <span class="leave-target" style="color:var(--fm-blue-dark);">兼職人員</span>
+                <span style="font-size:11px; font-weight:700; color:var(--fm-text);">已休 ${stat.offDays} 天 (指休 ${stat.reqOffDays})</span>
+                <span style="font-size:11px; color:var(--fm-text-muted);">${stat.workDays} 班 / ${stat.totalHours}h</span>
+              </div>
+            </td>`;
+        }
       });
-      tfoot += `<td style="font-size:11px; color:var(--fm-text-muted); text-align:left; padding-left:8px;">提醒店長：請確認下方每位人員均達標應休天數</td></tr></tfoot>`;
+      tfoot += `<td style="font-size:11px; color:var(--fm-text-muted); text-align:left; padding-left:8px;">提醒店長：正職需滿足當月應上班與休息天數</td></tr></tfoot>`;
 
       table.innerHTML = thead + tbody + tfoot;
     }
@@ -2207,6 +2822,7 @@
       const body = document.getElementById('attendancePanelBody');
       const [y, m, d] = dateStr.split('-').map(Number);
       const wd = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+      const cols = getScheduleColumns();
 
       let html = `<div style="font-size:12px; color:var(--fm-blue-dark); font-weight:700; margin-bottom:8px;">檢視日期：${m}/${String(d).padStart(2, '0')} (${wd})</div>`;
 
@@ -2215,11 +2831,16 @@
         const activeWorkers = [];
         const leaveWorkers = [];
 
-        state.employees.forEach(emp => {
+        cols.forEach(emp => {
           const c = getCell(dateStr, emp.id);
-          if (c.shift !== '休' && getShiftCategory(c.shift) === shift) {
+          if (c.shift !== '休' && c.shift !== '指休' && getShiftCategory(c.shift) === shift) {
             if (c.status === '臨時請假') leaveWorkers.push({ emp, c });
-            else activeWorkers.push({ emp, c });
+            else activeWorkers.push({ emp, c, isSupportCover: false });
+          } else if ((c.shift === '休' || c.shift === '指休') && c.supportEmpId && shift === '23-07' && c.status !== '臨時請假') {
+            const supEmp = state.employees.find(e => e.id === c.supportEmpId && e.type === '支援');
+            if (supEmp) {
+              activeWorkers.push({ emp: supEmp, c: { shift: '23-07', status: '正常' }, isSupportCover: true, hostEmp: emp });
+            }
           }
         });
 
@@ -2236,20 +2857,32 @@
           html += `<div style="font-size:12px; color:var(--fm-text-muted); padding:3px 0;">此時段尚未排入人員</div>`;
         }
 
-        activeWorkers.forEach(({ emp, c }) => {
-          const customNote = c.shift !== shift ? ` <span style="font-size:11px; color:var(--fm-blue-dark);">(${c.shift})</span>` : '';
-          html += `
-            <div class="att-emp-row">
-              <span>
-                <strong>${escapeHtml(emp.name)}</strong>
-                <span class="type-badge type-${emp.type || '正職'}" style="margin-left:4px;">${escapeHtml(emp.type || '正職')}</span>${customNote}
-              </span>
-              <select class="input-ctrl" style="padding:3px 6px; font-size:12px;" onchange="updateAttendanceStatus('${dateStr}', '${emp.id}', this.value)">
-                <option value="正常" ${c.status === '正常' ? 'selected' : ''}>🟢 正常出勤</option>
-                <option value="遲到" ${c.status === '遲到' ? 'selected' : ''}>🟡 遲到</option>
-                <option value="臨時請假" ${c.status === '臨時請假' ? 'selected' : ''}>🔴 臨時請假</option>
-              </select>
-            </div>`;
+        activeWorkers.forEach(({ emp, c, isSupportCover, hostEmp }) => {
+          if (isSupportCover) {
+            html += `
+              <div class="att-emp-row" style="background:#FFF7ED; border-color:#FDBA74;">
+                <span>
+                  <strong>${escapeHtml(emp.name)}</strong>
+                  <span class="type-badge type-支援" style="margin-left:4px;">支援</span>
+                  <span style="font-size:11px; color:var(--fm-support);">（代 ${escapeHtml(hostEmp.name)}）</span>
+                </span>
+                <button class="btn btn-outline btn-sm" onclick="clearSupportOnCell('${dateStr}', '${hostEmp.id}')">取消支援</button>
+              </div>`;
+          } else {
+            const customNote = c.shift !== shift ? ` <span style="font-size:11px; color:var(--fm-blue-dark);">(${c.shift})</span>` : '';
+            html += `
+              <div class="att-emp-row">
+                <span>
+                  <strong>${escapeHtml(emp.name)}</strong>
+                  <span class="type-badge type-${emp.type || '正職'}" style="margin-left:4px;">${escapeHtml(emp.type || '正職')}</span>${customNote}
+                </span>
+                <select class="input-ctrl" style="padding:3px 6px; font-size:12px;" onchange="updateAttendanceStatus('${dateStr}', '${emp.id}', this.value)">
+                  <option value="正常" ${c.status === '正常' ? 'selected' : ''}>🟢 正常出勤</option>
+                  <option value="遲到" ${c.status === '遲到' ? 'selected' : ''}>🟡 遲到</option>
+                  <option value="臨時請假" ${c.status === '臨時請假' ? 'selected' : ''}>🔴 臨時請假</option>
+                </select>
+              </div>`;
+          }
         });
 
         leaveWorkers.forEach(({ emp, c }) => {
@@ -2262,26 +2895,25 @@
 
         if (isShort) {
           const teamIds = activeWorkers.map(w => w.emp.id);
-          const subs = state.employees.filter(emp => {
-            const c = getCell(dateStr, emp.id);
-            if (c.shift !== '休') return false;
-            const allowed = state.rules.specificShifts[emp.id];
-            if (allowed && allowed.length > 0 && !allowed.includes(shift)) return false;
-            if (teamIds.some(tid => isIncompatible(emp.id, tid))) return false;
-            return true;
-          });
-
-          subs.sort((a, b) => (a.type === '支援' ? -1 : 1) - (b.type === '支援' ? -1 : 1));
+          const subs = cols
+            .map(emp => {
+              const c = getCell(dateStr, emp.id);
+              if (c.shift !== '休') return null;
+              const assignShift = getAssignedShiftForSlot(emp, shift);
+              if (!assignShift) return null;
+              if (teamIds.some(tid => isIncompatible(emp.id, tid))) return null;
+              return { emp, assignShift };
+            })
+            .filter(Boolean);
 
           html += `<div class="sub-suggest-box">
-            <strong>💡 可立即支援代班人員（已自動過濾規則衝突）：</strong>
+            <strong>💡 可立即支援代班人員（已排除指休與規則衝突）：</strong>
             <div class="sub-btn-list">`;
           if (subs.length === 0) {
-            html += `<span style="color:var(--fm-danger);">目前無完全符合規則的空班人員，請至班表手動協調。</span>`;
+            html += `<span style="color:var(--fm-danger);">目前無空班人員，請至班表手動協調或指派支援。</span>`;
           } else {
-            subs.forEach(s => {
-              const badge = s.type === '支援' ? '[支援] ' : '';
-              html += `<button class="btn btn-blue btn-sm" onclick="assignSubstitute('${dateStr}', '${s.id}', '${shift}')">+ 指派 ${badge}${escapeHtml(s.name)}</button>`;
+            subs.forEach(({ emp: s, assignShift }) => {
+              html += `<button class="btn btn-blue btn-sm" onclick="assignSubstitute('${dateStr}', '${s.id}', '${assignShift}')">+ 指派 ${escapeHtml(s.name)} (${assignShift})</button>`;
             });
           }
           html += `</div></div>`;
@@ -2305,31 +2937,33 @@
       const container = document.getElementById('staffListContainer');
       let html = '';
       state.employees.forEach(emp => {
-        const stat = latestValidation.empStats[emp.id] || { offDays: 0, workDays: 0, totalHours: 0 };
+        const stat = latestValidation.empStats[emp.id] || { offDays: 0, reqOffDays: 0, workDays: 0, totalHours: 0, supportDays: 0 };
         const empType = emp.type || '正職';
+        const reqDates = getEmpReqOffList(emp, state.currentMonth);
+
+        let metaHtml = '';
+        if (empType === '正職') {
+          metaHtml = `<span>當月總休息 <strong>${emp.requiredOff}</strong> 天｜指休 ${reqDates.length} 天</span><span>實上 ${stat.workDays} 班</span>`;
+        } else if (empType === '兼職') {
+          metaHtml = `<span>指休 ${reqDates.length} 天</span><span>出勤 ${stat.workDays} 班 (${stat.totalHours}h)</span>`;
+        } else {
+          metaHtml = `<span>支援固定 23-07 休假日</span><span>本月支援 ${stat.supportDays} 次</span>`;
+        }
+
         html += `
-          <div class="staff-card-row" id="staff_card_${emp.id}">
+          <div class="staff-card-row">
             <div class="staff-row-top">
-              <input type="text"
-                class="staff-name-input"
-                id="staff_name_input_${emp.id}"
-                value="${escapeHtml(emp.name)}"
-                title="編輯人員姓名"
-                onchange="updateStaffName('${emp.id}', this.value, this)" />
-              <select class="staff-type-select type-${empType}"
-                title="設定人員類型"
-                onchange="updateStaffType('${emp.id}', this.value)">
-                <option value="正職" ${empType === '正職' ? 'selected' : ''}>正職</option>
-                <option value="兼職" ${empType === '兼職' ? 'selected' : ''}>兼職</option>
-                <option value="支援" ${empType === '支援' ? 'selected' : ''}>支援</option>
-              </select>
-              <button class="btn btn-danger-outline btn-sm" onclick="removeStaff('${emp.id}')" title="移除人員">✕</button>
+              <button class="staff-name-trigger" onclick="openStaffModal('${emp.id}')" title="點擊開啟個人資料與指休日曆">
+                <span>${escapeHtml(emp.name)}</span>
+                <span class="type-badge type-${empType}">${escapeHtml(empType)}</span>
+              </button>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <button class="btn btn-outline btn-sm" onclick="openStaffModal('${emp.id}')">設定</button>
+                <button class="btn btn-danger-outline btn-sm" onclick="removeStaff('${emp.id}')" title="移除人員">✕</button>
+              </div>
             </div>
-            <div class="staff-row-bottom">
-              <label>
-                應休 <input type="number" min="0" max="31" value="${emp.requiredOff}" class="inline-input num" onchange="updateStaffOff('${emp.id}', this.value)" /> 天
-              </label>
-              <span>已休 ${stat.offDays} 天｜${stat.workDays} 班 (${stat.totalHours}h)</span>
+            <div class="staff-row-meta">
+              ${metaHtml}
             </div>
           </div>`;
       });
@@ -2345,10 +2979,12 @@
       document.getElementById('ruleMaxConsecutive').value = state.rules.maxConsecutiveDays;
       document.getElementById('ruleCheckTurnaround').checked = state.rules.avoidNightToMorning;
 
-      const empOpts = state.employees.map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${e.type || '正職'})</option>`).join('');
-      document.getElementById('specStaffSelect').innerHTML = empOpts;
-      document.getElementById('incompA').innerHTML = empOpts;
-      document.getElementById('incompB').innerHTML = empOpts;
+      const cols = getScheduleColumns();
+      const specOpts = cols.map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${e.type})</option>`).join('');
+      const allOpts = state.employees.map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${e.type})</option>`).join('');
+      document.getElementById('specStaffSelect').innerHTML = specOpts;
+      document.getElementById('incompA').innerHTML = allOpts;
+      document.getElementById('incompB').innerHTML = allOpts;
       if (state.employees.length > 1) {
         document.getElementById('incompB').selectedIndex = 1;
       }
@@ -2369,6 +3005,8 @@
         }).join('');
       }
 
+      renderExtraCustomRuleChips();
+
       const incompList = document.getElementById('incompatibleRuleList');
       if (state.rules.incompatiblePairs.length === 0) {
         incompList.innerHTML = `<p style="font-size:12px; color:var(--fm-text-muted);">目前尚未設定避開上班組合。</p>`;
@@ -2386,12 +3024,45 @@
       }
     }
 
+    function renderExtraCustomRuleChips() {
+      const wrap = document.getElementById('specExtraCustomChips');
+      if (!wrap) return;
+      wrap.innerHTML = extraCustomShiftsDraft.map((s, idx) => `
+        <label class="shift-chip-check" style="background:#EFF6FF; border-color:#93C5FD;">
+          <input type="checkbox" value="${escapeHtml(s)}" class="spec-shift-chk" checked />
+          <span>${escapeHtml(s)}</span>
+          <span onclick="event.preventDefault(); removeExtraRuleCustomChip(${idx})" style="color:var(--fm-danger); margin-left:2px; cursor:pointer;">✕</span>
+        </label>
+      `).join('');
+    }
+
+    function onRuleCustomStartChange() {
+      const startVal = parseInt(document.getElementById('ruleCustomStart').value, 10);
+      const autoEnd = (startVal + 8) % 24;
+      document.getElementById('ruleCustomEnd').value = String(autoEnd).padStart(2, '0');
+    }
+
+    function addExtraRuleCustomChip() {
+      const s = document.getElementById('ruleCustomStart').value;
+      const e = document.getElementById('ruleCustomEnd').value;
+      const val = `${s}-${e}`;
+      if (!SHIFTS.includes(val) && !extraCustomShiftsDraft.includes(val)) {
+        extraCustomShiftsDraft.push(val);
+        renderExtraCustomRuleChips();
+      }
+    }
+
+    function removeExtraRuleCustomChip(idx) {
+      extraCustomShiftsDraft.splice(idx, 1);
+      renderExtraCustomRuleChips();
+    }
+
     function renderAlertsTab() {
       const container = document.getElementById('validationReportBody');
       const alerts = latestValidation.alerts;
       if (alerts.length === 0) {
         container.innerHTML = `<div style="padding:18px; text-align:center; color:var(--fm-green-dark); background:var(--fm-green-light); border-radius:8px; font-weight:600;">
-          ✓ 太棒了！本月所有排班完全符合時段人力、休假天數與白話文排班規則。
+          ✓ 太棒了！本月所有排班完全符合時段人力、正職上班天數與排班規則。
         </div>`;
         return;
       }
@@ -2409,7 +3080,266 @@
     }
 
     /* ========================
-       USER INTERACTIONS & STAFF EDITING
+       STAFF DETAIL MODAL & CALENDAR
+       ======================== */
+    function openStaffModal(empId) {
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+      activeModalEmpId = empId;
+      renderStaffModal();
+      document.getElementById('staffModalBackdrop').classList.add('open');
+    }
+
+    function closeStaffModal() {
+      document.getElementById('staffModalBackdrop').classList.remove('open');
+      activeModalEmpId = null;
+    }
+
+    function onStaffModalBackdropClick(event) {
+      if (event.target === document.getElementById('staffModalBackdrop')) {
+        closeStaffModal();
+      }
+    }
+
+    function renderStaffModal(warnMsg = '') {
+      const emp = state.employees.find(e => e.id === activeModalEmpId);
+      if (!emp) return;
+
+      const empType = emp.type || '正職';
+      const badge = document.getElementById('modalHeaderTypeBadge');
+      badge.textContent = empType;
+      badge.className = `type-badge type-${empType}`;
+
+      const days = getDaysInMonth(state.currentMonth);
+      const totalDays = days.length;
+      const reqDates = getEmpReqOffList(emp, state.currentMonth).slice().sort();
+
+      let leftHtml = `
+        <div class="modal-field">
+          <label for="modalEmpName">姓名</label>
+          <input type="text" id="modalEmpName" class="input-ctrl" value="${escapeHtml(emp.name)}" onchange="updateModalStaffName(this.value)" />
+        </div>
+        <div class="modal-field">
+          <label for="modalEmpType">類型</label>
+          <select id="modalEmpType" class="input-ctrl" style="font-weight:700;" onchange="updateModalStaffType(this.value)">
+            <option value="正職" ${empType === '正職' ? 'selected' : ''}>正職</option>
+            <option value="兼職" ${empType === '兼職' ? 'selected' : ''}>兼職</option>
+            <option value="支援" ${empType === '支援' ? 'selected' : ''}>支援</option>
+          </select>
+        </div>`;
+
+      if (empType === '正職') {
+        const totalOff = Number(emp.requiredOff) || 0;
+        const targetWork = Math.max(0, totalDays - totalOff);
+        leftHtml += `
+          <div class="modal-field">
+            <label for="modalEmpTotalOff">當月總休息天數</label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="number" id="modalEmpTotalOff" class="input-ctrl" style="width:90px; font-weight:700;" min="0" max="${totalDays}" value="${totalOff}" onchange="updateModalTotalOff(this.value)" />
+              <span style="font-size:12px; color:var(--fm-text-muted);">天（當月應上班 <strong>${targetWork}</strong> 天）</span>
+            </div>
+          </div>
+          <div class="modal-field">
+            <label>指休日期（已選 ${reqDates.length} / 上限 ${totalOff} 天）</label>
+            <div class="reqoff-chips-wrap">
+              ${reqDates.length === 0
+                ? '<span style="font-size:12px; color:var(--fm-text-muted);">尚未選擇，請於右側日曆點擊日期</span>'
+                : reqDates.map(ds => {
+                    const [, m, d] = ds.split('-');
+                    return `<button class="reqoff-chip" onclick="toggleReqOffDate('${ds}')" title="點擊取消指休">${Number(m)}/${d} ✕</button>`;
+                  }).join('')}
+            </div>
+          </div>`;
+      } else if (empType === '兼職') {
+        leftHtml += `
+          <div class="modal-field">
+            <label>指休日期（已選 ${reqDates.length} 天）</label>
+            <div class="reqoff-chips-wrap">
+              ${reqDates.length === 0
+                ? '<span style="font-size:12px; color:var(--fm-text-muted);">尚未選擇，請於右側日曆點擊日期</span>'
+                : reqDates.map(ds => {
+                    const [, m, d] = ds.split('-');
+                    return `<button class="reqoff-chip" onclick="toggleReqOffDate('${ds}')" title="點擊取消指休">${Number(m)}/${d} ✕</button>`;
+                  }).join('')}
+            </div>
+          </div>`;
+      } else {
+        leftHtml += `
+          <div style="padding:10px; border-radius:8px; background:var(--fm-support-light); border:1px solid #FED7AA; font-size:12px; color:var(--fm-support); line-height:1.6;">
+            💡 「支援」類型人員不會單獨佔有一欄班表；當規則管理中「固定上 23-07」之人員休假時，系統會直接將您的名字顯示於該名人員的休假格子中。
+          </div>`;
+      }
+
+      leftHtml += `<div class="modal-warn-box ${warnMsg ? 'show' : ''}" id="modalWarnBox">${escapeHtml(warnMsg)}</div>`;
+      document.getElementById('modalLeftPane').innerHTML = leftHtml;
+
+      const rightPane = document.getElementById('modalRightPane');
+      if (empType === '支援') {
+        rightPane.innerHTML = `
+          <div style="flex:1; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; color:var(--fm-text-muted); font-size:13px; line-height:1.7;">
+            「支援」人員無須設定指休日期。<br>請在左側編輯姓名或切換人員類型。
+          </div>`;
+        return;
+      }
+
+      const [y, m] = state.currentMonth.split('-').map(Number);
+      const firstWeekday = days[0].weekday;
+      let calHtml = `
+        <div class="cal-header">
+          <span>📅 ${y}年 ${m}月 指休日曆</span>
+          <span style="font-size:11px; color:var(--fm-green-dark); font-weight:600;">綠底＝已選指休（即時更新班表）</span>
+        </div>
+        <div class="cal-weekdays">
+          <div style="color:var(--fm-danger);">日</div>
+          <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div>
+          <div style="color:var(--fm-blue-dark);">六</div>
+        </div>
+        <div class="cal-grid">`;
+
+      for (let i = 0; i < firstWeekday; i++) {
+        calHtml += `<div class="cal-empty"></div>`;
+      }
+
+      days.forEach(d => {
+        const isSelected = reqDates.includes(d.dateStr);
+        const cls = `${isSelected ? 'selected' : ''} ${d.isWeekend ? 'is-weekend' : ''}`;
+        calHtml += `
+          <button type="button" class="cal-day-btn ${cls}" onclick="toggleReqOffDate('${d.dateStr}')">
+            <span>${d.dayNum}</span>
+          </button>`;
+      });
+
+      calHtml += `</div>
+        <div style="font-size:11px; color:var(--fm-text-muted); margin-top:4px;">
+          💡 點擊日期可複選或取消指休；在預覽班表上會以<strong style="color:var(--fm-reqoff-border);">橘色【指休】</strong>優先保留並自動即時重排。
+        </div>`;
+
+      rightPane.innerHTML = calHtml;
+    }
+
+    function updateModalStaffName(newName) {
+      const emp = state.employees.find(e => e.id === activeModalEmpId);
+      if (!emp) return;
+      const trimmed = newName.trim();
+      if (!trimmed) {
+        renderStaffModal('人員姓名不可為空白！');
+        return;
+      }
+      emp.name = trimmed;
+      saveState();
+      renderAll();
+    }
+
+    function updateModalStaffType(newType) {
+      const emp = state.employees.find(e => e.id === activeModalEmpId);
+      if (!emp || !STAFF_TYPES.includes(newType)) return;
+      emp.type = newType;
+      if (newType === '正職' && (!emp.requiredOff || emp.requiredOff === 0)) {
+        emp.requiredOff = state.rules.defaultRequiredOff;
+      }
+      if (newType === '支援') {
+        delete state.rules.specificShifts[emp.id];
+      }
+      syncAndReschedule();
+    }
+
+    function updateModalTotalOff(val) {
+      const emp = state.employees.find(e => e.id === activeModalEmpId);
+      if (!emp) return;
+      const daysCount = getDaysInMonth(state.currentMonth).length;
+      const newTotal = Math.max(0, Math.min(daysCount, parseInt(val, 10) || 0));
+      const reqDates = getEmpReqOffList(emp, state.currentMonth);
+      if (newTotal < reqDates.length) {
+        renderStaffModal(`當月總休息天數（${newTotal} 天）不可少於目前已選指休天數（${reqDates.length} 天），請先取消部分指休日期。`);
+        return;
+      }
+      emp.requiredOff = newTotal;
+      syncAndReschedule();
+    }
+
+    function toggleReqOffDate(dateStr) {
+      const emp = state.employees.find(e => e.id === activeModalEmpId);
+      if (!emp || emp.type === '支援') return;
+
+      const reqList = getEmpReqOffList(emp, state.currentMonth);
+      const idx = reqList.indexOf(dateStr);
+
+      if (idx >= 0) {
+        reqList.splice(idx, 1);
+      } else {
+        if (emp.type === '正職') {
+          const maxOff = Number(emp.requiredOff) || 0;
+          if (reqList.length >= maxOff) {
+            renderStaffModal(`正職指休天數不得超過當月總休息天數（上限 ${maxOff} 天）！`);
+            return;
+          }
+        }
+        reqList.push(dateStr);
+      }
+      syncAndReschedule();
+    }
+
+    /* ========================
+       DATE EVENT NOTE POPOVER
+       ======================== */
+    function openDateNotePopover(event, dateStr) {
+      event.stopPropagation();
+      closeAllPopovers();
+      activeDateNoteStr = dateStr;
+
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const wd = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+      document.getElementById('dateNoteLabel').textContent = `📌 ${m}/${String(d).padStart(2, '0')} (${wd}) 大事備註`;
+
+      const input = document.getElementById('dateNoteInput');
+      input.value = (state.dateNotes && state.dateNotes[dateStr]) ? state.dateNotes[dateStr] : '';
+
+      const pop = document.getElementById('dateNotePopover');
+      const backdrop = document.getElementById('popoverBackdrop');
+      pop.classList.add('open');
+
+      if (window.innerWidth <= 640) {
+        backdrop.classList.add('open');
+        pop.style.top = '';
+        pop.style.left = '';
+      } else {
+        backdrop.classList.remove('open');
+        const rect = event.currentTarget.getBoundingClientRect();
+        let top = rect.bottom + 4;
+        let left = rect.left;
+        if (top + 140 > window.innerHeight) top = Math.max(10, rect.top - 140);
+        if (left + 275 > window.innerWidth) left = window.innerWidth - 280;
+        pop.style.top = `${Math.max(10, top)}px`;
+        pop.style.left = `${Math.max(10, left)}px`;
+      }
+
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function saveDateNote() {
+      if (!activeDateNoteStr) return;
+      if (!state.dateNotes) state.dateNotes = {};
+      const val = document.getElementById('dateNoteInput').value.trim();
+      if (val) {
+        state.dateNotes[activeDateNoteStr] = val;
+      } else {
+        delete state.dateNotes[activeDateNoteStr];
+      }
+      closeAllPopovers();
+      saveState();
+      renderAll();
+    }
+
+    function clearDateNote() {
+      if (!activeDateNoteStr) return;
+      if (state.dateNotes) delete state.dateNotes[activeDateNoteStr];
+      closeAllPopovers();
+      saveState();
+      renderAll();
+    }
+
+    /* ========================
+       USER INTERACTIONS & CELL POPOVER
        ======================== */
     function switchTab(tabName) {
       document.querySelectorAll('.left-tab').forEach(btn => {
@@ -2420,25 +3350,13 @@
       });
     }
 
-    function focusStaffEditor(empId) {
-      if (isMobileViewport()) setMobileView('editor');
-      switchTab('staff');
-      setTimeout(() => {
-        const card = document.getElementById(`staff_card_${empId}`);
-        const input = document.getElementById(`staff_name_input_${empId}`);
-        if (card) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          card.classList.add('focus-highlight');
-          setTimeout(() => card.classList.remove('focus-highlight'), 1800);
-        }
-        if (input) input.focus();
-      }, 60);
-    }
-
     function changeMonth(newMonth) {
       if (!newMonth) return;
       state.currentMonth = newMonth;
       document.getElementById('attDatePicker').value = `${newMonth}-01`;
+      if (!hasMonthScheduleData(newMonth)) {
+        generateScheduleForMonth(newMonth);
+      }
       saveState();
       renderAll();
     }
@@ -2453,8 +3371,17 @@
       renderAll();
     }
 
+    function closeAllPopovers() {
+      document.getElementById('cellPopover').classList.remove('open');
+      document.getElementById('dateNotePopover').classList.remove('open');
+      document.getElementById('popoverBackdrop').classList.remove('open');
+      activePopoverTarget = null;
+      activeDateNoteStr = null;
+    }
+
     function openPopover(event, dateStr, empId) {
       event.stopPropagation();
+      closeAllPopovers();
       const emp = state.employees.find(e => e.id === empId);
       if (!emp) return;
 
@@ -2465,7 +3392,7 @@
       const currentCell = getCell(dateStr, empId);
       let initStart = '07';
       let initEnd = '15';
-      if (currentCell.shift && currentCell.shift !== '休' && currentCell.shift.includes('-')) {
+      if (currentCell.shift && currentCell.shift !== '休' && currentCell.shift !== '指休' && currentCell.shift.includes('-')) {
         const [s, e] = currentCell.shift.split('-');
         initStart = s.padStart(2, '0');
         initEnd = e.padStart(2, '0');
@@ -2473,6 +3400,20 @@
       document.getElementById('customStartHour').value = initStart;
       document.getElementById('customEndHour').value = initEnd;
       updateCustomPreview();
+
+      const supportBox = document.getElementById('popoverSupportBox');
+      const supportEmps = getSupportStaff();
+      if (isFixedNightStaff(empId) && (currentCell.shift === '休' || currentCell.shift === '指休') && supportEmps.length > 0) {
+        supportBox.style.display = 'block';
+        const sel = document.getElementById('popoverSupportSelect');
+        let opts = `<option value="">（無支援代班）</option>`;
+        supportEmps.forEach(s => {
+          opts += `<option value="${s.id}" ${currentCell.supportEmpId === s.id ? 'selected' : ''}>${escapeHtml(s.name)}（支援 23-07）</option>`;
+        });
+        sel.innerHTML = opts;
+      } else {
+        supportBox.style.display = 'none';
+      }
 
       document.getElementById('attDatePicker').value = dateStr;
       renderAttendancePanel();
@@ -2490,17 +3431,11 @@
         const rect = event.currentTarget.getBoundingClientRect();
         let top = rect.bottom + 4;
         let left = rect.left;
-        if (top + 370 > window.innerHeight) top = Math.max(10, rect.top - 370);
-        if (left + 270 > window.innerWidth) left = window.innerWidth - 275;
+        if (top + 410 > window.innerHeight) top = Math.max(10, rect.top - 410);
+        if (left + 275 > window.innerWidth) left = window.innerWidth - 280;
         pop.style.top = `${Math.max(10, top)}px`;
         pop.style.left = `${Math.max(10, left)}px`;
       }
-    }
-
-    function closePopover() {
-      document.getElementById('cellPopover').classList.remove('open');
-      document.getElementById('popoverBackdrop').classList.remove('open');
-      activePopoverTarget = null;
     }
 
     function onCustomStartChange() {
@@ -2528,10 +3463,16 @@
       const e = document.getElementById('customEndHour').value;
       const customShift = `${s}-${e}`;
       const { dateStr, empId } = activePopoverTarget;
+      const emp = state.employees.find(x => x.id === empId);
       const current = getCell(dateStr, empId);
+      if (emp && current.shift === '指休') {
+        const reqList = getEmpReqOffList(emp, state.currentMonth);
+        const idx = reqList.indexOf(dateStr);
+        if (idx >= 0) reqList.splice(idx, 1);
+      }
       const keepStatus = current.status === '遲到' ? '遲到' : '正常';
-      setCell(dateStr, empId, customShift, keepStatus);
-      closePopover();
+      setCell(dateStr, empId, customShift, keepStatus, null);
+      closeAllPopovers();
       saveState();
       renderAll();
     }
@@ -2539,8 +3480,50 @@
     function applyCellEdit(shift, status) {
       if (!activePopoverTarget) return;
       const { dateStr, empId } = activePopoverTarget;
-      setCell(dateStr, empId, shift, status);
-      closePopover();
+      const emp = state.employees.find(x => x.id === empId);
+      const current = getCell(dateStr, empId);
+      if (emp && current.shift === '指休' && shift !== '指休') {
+        const reqList = getEmpReqOffList(emp, state.currentMonth);
+        const idx = reqList.indexOf(dateStr);
+        if (idx >= 0) reqList.splice(idx, 1);
+      }
+      const keepSupport = (shift === '休') ? current.supportEmpId : null;
+      setCell(dateStr, empId, shift, status, keepSupport);
+      closeAllPopovers();
+      saveState();
+      renderAll();
+    }
+
+    function applyCellReqOff() {
+      if (!activePopoverTarget) return;
+      const { dateStr, empId } = activePopoverTarget;
+      const emp = state.employees.find(x => x.id === empId);
+      if (!emp) return;
+      const reqList = getEmpReqOffList(emp, state.currentMonth);
+      if (!reqList.includes(dateStr)) {
+        if (emp.type === '正職' && reqList.length >= (Number(emp.requiredOff) || 0)) {
+          alert(`正職指休天數不得超過當月總休息天數（上限 ${emp.requiredOff} 天）！`);
+          return;
+        }
+        reqList.push(dateStr);
+      }
+      closeAllPopovers();
+      syncAndReschedule();
+    }
+
+    function applySupportOverride(supEmpId) {
+      if (!activePopoverTarget) return;
+      const { dateStr, empId } = activePopoverTarget;
+      const current = getCell(dateStr, empId);
+      setCell(dateStr, empId, current.shift, current.status, supEmpId || null);
+      closeAllPopovers();
+      saveState();
+      renderAll();
+    }
+
+    function clearSupportOnCell(dateStr, hostEmpId) {
+      const current = getCell(dateStr, hostEmpId);
+      setCell(dateStr, hostEmpId, current.shift, current.status, null);
       saveState();
       renderAll();
     }
@@ -2549,34 +3532,39 @@
       if (!activePopoverTarget) return;
       const { dateStr, empId } = activePopoverTarget;
       const current = getCell(dateStr, empId);
-      if (current.shift === '休') {
+      if (current.shift === '休' || current.shift === '指休') {
         alert('該員當天原本排休，請先指派上班時段才能標記出勤狀態。');
         return;
       }
-      setCell(dateStr, empId, current.shift, status);
-      closePopover();
+      setCell(dateStr, empId, current.shift, status, null);
+      closeAllPopovers();
       saveState();
       renderAll();
     }
 
     function updateAttendanceStatus(dateStr, empId, newStatus) {
       const current = getCell(dateStr, empId);
-      setCell(dateStr, empId, current.shift, newStatus);
+      setCell(dateStr, empId, current.shift, newStatus, current.supportEmpId || null);
       saveState();
       renderAll();
     }
 
     function assignSubstitute(dateStr, empId, shift) {
-      setCell(dateStr, empId, shift, '正常');
+      setCell(dateStr, empId, shift, '正常', null);
       saveState();
       renderAll();
     }
 
     function onNewStaffTypeChange(typeVal) {
+      const offWrap = document.getElementById('newStaffOffWrap');
       const offInput = document.getElementById('newStaffOff');
-      if (typeVal === '正職') offInput.value = state.rules.defaultRequiredOff;
-      else if (typeVal === '兼職') offInput.value = 10;
-      else if (typeVal === '支援') offInput.value = 0;
+      if (typeVal === '正職') {
+        offWrap.style.visibility = 'visible';
+        offInput.value = state.rules.defaultRequiredOff;
+      } else {
+        offWrap.style.visibility = 'hidden';
+        offInput.value = 0;
+      }
     }
 
     function addStaff() {
@@ -2587,37 +3575,12 @@
       if (!name) return alert('請輸入人員姓名');
       const type = STAFF_TYPES.includes(typeSelect.value) ? typeSelect.value : '正職';
       const parsedOff = parseInt(offInput.value, 10);
-      const reqOff = isNaN(parsedOff) ? state.rules.defaultRequiredOff : Math.max(0, Math.min(31, parsedOff));
+      const reqOff = type === '正職' ? (isNaN(parsedOff) ? state.rules.defaultRequiredOff : Math.max(0, Math.min(31, parsedOff))) : 0;
 
       const id = 'e_' + Date.now();
-      state.employees.push({ id, name, type, requiredOff: reqOff });
+      state.employees.push({ id, name, type, requiredOff: reqOff, requestedOff: {} });
       nameInput.value = '';
-      saveState();
-      renderAll();
-    }
-
-    function updateStaffName(empId, newName, inputEl) {
-      const emp = state.employees.find(e => e.id === empId);
-      if (!emp) return;
-      const trimmed = newName.trim();
-      if (!trimmed) {
-        alert('人員姓名不可為空白！');
-        if (inputEl) inputEl.value = emp.name;
-        return;
-      }
-      emp.name = trimmed;
-      saveState();
-      renderAll();
-    }
-
-    function updateStaffType(empId, newType) {
-      const emp = state.employees.find(e => e.id === empId);
-      if (!emp) return;
-      if (STAFF_TYPES.includes(newType)) {
-        emp.type = newType;
-        saveState();
-        renderAll();
-      }
+      syncAndReschedule();
     }
 
     function removeStaff(empId) {
@@ -2626,23 +3589,17 @@
       state.employees = state.employees.filter(e => e.id !== empId);
       delete state.rules.specificShifts[empId];
       state.rules.incompatiblePairs = state.rules.incompatiblePairs.filter(([a, b]) => a !== empId && b !== empId);
-      saveState();
-      renderAll();
-    }
-
-    function updateStaffOff(empId, val) {
-      const emp = state.employees.find(e => e.id === empId);
-      if (emp) {
-        emp.requiredOff = Math.max(0, Math.min(31, Number(val) || 0));
-        saveState();
-        renderAll();
-      }
+      Object.values(state.schedule).forEach(dayObj => {
+        Object.values(dayObj).forEach(cell => {
+          if (cell.supportEmpId === empId) cell.supportEmpId = null;
+        });
+      });
+      syncAndReschedule();
     }
 
     function updateHeadcount(shift, val) {
       state.rules.headcount[shift] = Math.max(0, Math.min(10, Number(val) || 0));
-      saveState();
-      renderAll();
+      syncAndReschedule();
     }
 
     function updateDefaultOff(val) {
@@ -2657,33 +3614,40 @@
 
     function toggleRuleBool(key, checked) {
       state.rules[key] = checked;
-      saveState();
-      renderAll();
+      syncAndReschedule();
     }
 
     function updateRuleNum(key, val) {
       state.rules[key] = Math.max(1, Number(val) || 6);
-      saveState();
-      renderAll();
+      syncAndReschedule();
     }
 
     function addSpecificShiftRule() {
       const empId = document.getElementById('specStaffSelect').value;
       const checked = Array.from(document.querySelectorAll('.spec-shift-chk:checked')).map(c => c.value);
-      if (checked.length === 0 || checked.length === 3) {
-        alert('請勾選 1 至 2 個限定時段（若三個都能上則無須限制）。');
+
+      if (document.getElementById('specCustomChk').checked) {
+        const s = document.getElementById('ruleCustomStart').value;
+        const e = document.getElementById('ruleCustomEnd').value;
+        const customVal = `${s}-${e}`;
+        if (!checked.includes(customVal)) checked.push(customVal);
+      }
+
+      if (checked.length === 0) {
+        alert('請至少勾選一個時段（預設三個時段或自訂時段）。');
         return;
       }
+
       state.rules.specificShifts[empId] = checked;
       document.querySelectorAll('.spec-shift-chk').forEach(c => (c.checked = false));
-      saveState();
-      renderAll();
+      document.getElementById('specCustomChk').checked = false;
+      extraCustomShiftsDraft = [];
+      syncAndReschedule();
     }
 
     function removeSpecificShiftRule(empId) {
       delete state.rules.specificShifts[empId];
-      saveState();
-      renderAll();
+      syncAndReschedule();
     }
 
     function addIncompatibleRule() {
@@ -2692,14 +3656,12 @@
       if (a === b) return alert('請選擇兩位不同的人員！');
       if (isIncompatible(a, b)) return alert('此組合已在避開清單中。');
       state.rules.incompatiblePairs.push([a, b]);
-      saveState();
-      renderAll();
+      syncAndReschedule();
     }
 
     function removeIncompatibleRule(idx) {
       state.rules.incompatiblePairs.splice(idx, 1);
-      saveState();
-      renderAll();
+      syncAndReschedule();
     }
 
     function jumpToDate(dateStr) {
@@ -2721,18 +3683,22 @@
 
     function exportCSV() {
       const days = getDaysInMonth(state.currentMonth);
-      const emps = state.employees;
+      const cols = getScheduleColumns();
       const rows = [];
 
-      rows.push(['日期', ...emps.map(e => `${e.name}(${e.type || '正職'})`), '每日檢核']);
+      rows.push(['日期', ...cols.map(e => `${e.name}(${e.type})`), '每日檢核']);
 
       days.forEach(d => {
-        const line = [d.label];
-        emps.forEach(emp => {
+        const note = (state.dateNotes && state.dateNotes[d.dateStr]) ? ` [${state.dateNotes[d.dateStr]}]` : '';
+        const line = [`${d.label}${note}`];
+        cols.forEach(emp => {
           const c = getCell(d.dateStr, emp.id);
+          const supEmp = c.supportEmpId ? state.employees.find(e => e.id === c.supportEmpId && e.type === '支援') : null;
           let txt = c.shift;
           if (c.status === '臨時請假') txt = `請假(${c.shift})`;
           else if (c.status === '遲到') txt = `${c.shift}(遲到)`;
+          else if (c.shift === '指休') txt = supEmp ? `指休(支援:${supEmp.name})` : '指休';
+          else if (c.shift === '休' && supEmp) txt = `${supEmp.name}(支援23-07)`;
           line.push(txt);
         });
         const ds = latestValidation.dateStatus[d.dateStr];
@@ -2741,10 +3707,12 @@
       });
 
       rows.push([
-        '應休/已休提醒',
-        ...emps.map(e => {
-          const st = latestValidation.empStats[e.id] || { offDays: 0, totalHours: 0 };
-          return `應休${e.requiredOff}天 / 已休${st.offDays}天 / ${st.totalHours}h`;
+        '當月總休息提醒',
+        ...cols.map(e => {
+          const st = latestValidation.empStats[e.id] || { offDays: 0, workDays: 0 };
+          return e.type === '正職'
+            ? `當月總休息${e.requiredOff}天 / 已休${st.offDays}天 / 實上${st.workDays}班`
+            : `兼職 / 已休${st.offDays}天 / 實上${st.workDays}班`;
         }),
         ''
       ]);
@@ -2771,3 +3739,4 @@
   </script>
 </body>
 </html>
+```
